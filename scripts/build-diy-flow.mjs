@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { encode, decode } from '@msgpack/msgpack';
-import { HUBS, allTemplates, replicaOf, stylizeOf } from '../hub-taxonomy.mjs';
+import { HUBS, allTemplates, replicaOf, replicasOf, stylizeOf, isShipTemplate } from '../hub-taxonomy.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 /** Prototype root: …/XOLOME DIY Tab Prototype */
@@ -18,8 +18,8 @@ const AIGC_SPEC = JSON.parse(
 );
 const RPC = 'http://127.0.0.1:3055/rpc';
 
-/** Demo plays on page 04 — clay dog as default example; real app switches by template_id. */
-const DEMO_PLAYS = (AIGC_SPEC.templates.find((t) => t.id === 'tpl_12_clay_dog')?.plays || []).map(
+/** Demo plays on page 04/05 — 本期演示用宠物复刻 3 备选；实装按 template_id 切换。 */
+const DEMO_PLAYS = (AIGC_SPEC.templates.find((t) => t.id === 'tpl_00_pet_realtime')?.plays || []).map(
   (p) => p.name,
 );
 
@@ -248,6 +248,56 @@ async function phone(name, index) {
   return f.nodeId;
 }
 
+/**
+ * Bottom-sheet phone: clone previous page as underlay + translucent scrim (no solid black).
+ * Returns dim node id (click target for dismiss). Caller then appends the Sheet as last child.
+ */
+async function prepareSheetOverPage(phoneId, underlayPageId, { underlayName, dimName, dimOpacity = 0.32 } = {}) {
+  await fill(phoneId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: phoneId,
+    layoutMode: 'VERTICAL',
+    itemSpacing: 0,
+    primaryAxisAlignItems: 'MAX',
+    counterAxisAlignItems: 'CENTER',
+    // Inset so bottom-sheet 四角圆角都露出来
+    paddingLeft: 12,
+    paddingRight: 12,
+    paddingBottom: 12,
+    paddingTop: 0,
+  });
+  await rpc('set_layout_props', {
+    nodeId: phoneId,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+  });
+
+  const under = await rpc('clone_node', { nodeId: underlayPageId });
+  await rpc('rename_node', { nodeId: under.nodeId, name: underlayName || 'Underlay' });
+  await rpc('reparent_nodes', { nodeIds: [under.nodeId], newParentId: phoneId, index: 0 });
+  await rpc('set_layout_props', {
+    nodeId: under.nodeId,
+    layoutPositioning: 'ABSOLUTE',
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(under.nodeId, 390, 844);
+  await rpc('set_position', { nodeId: under.nodeId, x: 0, y: 0 });
+
+  const dim = await rpc('create_frame', { name: dimName || 'Dim', parentId: phoneId });
+  await fill(dim.nodeId, { r: 0, g: 0, b: 0 }, dimOpacity);
+  await rpc('set_layout_props', {
+    nodeId: dim.nodeId,
+    layoutPositioning: 'ABSOLUTE',
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(dim.nodeId, 390, 844);
+  await rpc('set_position', { nodeId: dim.nodeId, x: 0, y: 0 });
+  return { underlayId: under.nodeId, dimId: dim.nodeId };
+}
+
 /** Shared back-to-home control used across upload + mid-flow screens */
 async function makeBackHome(parentId, label = '‹ 首页') {
   const back = await rpc('create_frame', { name: 'Back/首页', parentId });
@@ -441,9 +491,158 @@ async function createHubCard(parentId, hub, panelH) {
 }
 
 
+/** One featured 复刻 entry card (toy hub may have multiple). */
+async function buildReplicaCard(hub, replica, parentId) {
+  const slug = replica.slug || replica.id || 'realtime';
+  const feat = await rpc('create_frame', {
+    name: `Replica/${hub.id}/${slug} ${replica.displayName || replica.name}`,
+    parentId,
+    width: 370,
+  });
+  await fill(feat.nodeId, { r: 0.96, g: 0.985, b: 0.95 });
+  await rpc('set_corner_radius', { nodeId: feat.nodeId, radius: 18 });
+  await rpc('set_strokes', {
+    nodeId: feat.nodeId,
+    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.6 }],
+    strokeWeight: 1.5,
+    strokeAlign: 'OUTSIDE',
+  });
+  await shadow(feat.nodeId, 4, 16, 0.08);
+  await rpc('set_auto_layout', {
+    nodeId: feat.nodeId,
+    layoutMode: 'HORIZONTAL',
+    // Flush left cover to green card edge — no white inset around schematic
+    paddingLeft: 0,
+    paddingRight: 14,
+    paddingTop: 0,
+    paddingBottom: 0,
+    itemSpacing: 14,
+    counterAxisAlignItems: 'CENTER',
+    strokesIncludedInLayout: false,
+  });
+  await rpc('set_layout_props', {
+    nodeId: feat.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+    clipsContent: true,
+  });
+
+  const coverW = 120;
+  const coverH = 192;
+  const rCover = await rpc('create_frame', {
+    name: `CoverWrap/Replica/${hub.id}/${slug}`,
+    parentId: feat.nodeId,
+    width: coverW,
+    height: coverH,
+  });
+  await fill(rCover.nodeId, C.white);
+  // 圆角由父卡片 clipsContent 裁切，CoverWrap 直角铺满避免露底色图边
+  await rpc('set_corner_radius', { nodeId: rCover.nodeId, radius: 0 });
+  await rpc('set_auto_layout', { nodeId: rCover.nodeId, layoutMode: 'NONE' });
+  await rpc('set_layout_props', {
+    nodeId: rCover.nodeId,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+  });
+  await size(rCover.nodeId, coverW, coverH);
+  // 复刻左侧：素材已 contain 全身进 2:3，槽内 FILL 铺满（无 inset、无露图边）
+  await placeFittedImage({
+    parentId: rCover.nodeId,
+    name: `Cover/Replica/${hub.id}/${slug}`,
+    file: replica.file,
+    wrapW: coverW,
+    wrapH: coverH,
+    bleed: 1,
+  });
+  const rBadge = await rpc('create_frame', { name: 'Badge/复刻', parentId: rCover.nodeId });
+  await fill(rBadge.nodeId, C.green);
+  await rpc('set_corner_radius', { nodeId: rBadge.nodeId, radius: 8 });
+  await rpc('set_auto_layout', {
+    nodeId: rBadge.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 8,
+    paddingRight: 8,
+    paddingTop: 3,
+    paddingBottom: 3,
+  });
+  await rpc('set_layout_props', {
+    nodeId: rBadge.nodeId,
+    layoutSizingHorizontal: 'HUG',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(rBadge.nodeId, '复刻', { size: 10, style: 'Semi Bold', color: C.white });
+  await rpc('set_position', { nodeId: rBadge.nodeId, x: 8, y: 8 });
+
+  const rInfo = await rpc('create_frame', { name: 'ReplicaInfo', parentId: feat.nodeId });
+  await rpc('set_fills', { nodeId: rInfo.nodeId, fills: [] });
+  await rpc('set_auto_layout', {
+    nodeId: rInfo.nodeId,
+    layoutMode: 'VERTICAL',
+    itemSpacing: 8,
+    paddingTop: 14,
+    paddingBottom: 14,
+  });
+  await rpc('set_layout_props', {
+    nodeId: rInfo.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  const title =
+    replica.displayName ||
+    (hub.id === 'person' ? '原比例全息动态' : hub.name);
+  await text(rInfo.nodeId, title, { size: 20, style: 'Bold' });
+  {
+    const sub = await text(
+      rInfo.nodeId,
+      replica.replicaBlurb || hub.replicaBlurb || '一键将主体缩小成动态的3D立体版，瞬间进入全息舱',
+      { size: 12, color: C.muted },
+    );
+    try {
+      await rpc('set_layout_props', {
+        nodeId: sub,
+        layoutSizingHorizontal: 'FILL',
+        layoutSizingVertical: 'HUG',
+      });
+      await rpc('set_text_properties', { nodeId: sub, textAutoResize: 'HEIGHT' });
+    } catch {
+      /* optional */
+    }
+  }
+  const rCta = await rpc('create_frame', {
+    name: `CTA/Replica/${hub.id}/${slug}`,
+    parentId: rInfo.nodeId,
+    height: 32,
+  });
+  await fill(rCta.nodeId, C.white);
+  await rpc('set_strokes', {
+    nodeId: rCta.nodeId,
+    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.5 }],
+    strokeWeight: 1,
+    strokeAlign: 'INSIDE',
+  });
+  await rpc('set_corner_radius', { nodeId: rCta.nodeId, radius: 16 });
+  await rpc('set_auto_layout', {
+    nodeId: rCta.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 14,
+    paddingRight: 14,
+    primaryAxisAlignItems: 'CENTER',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', {
+    nodeId: rCta.nodeId,
+    layoutSizingHorizontal: 'HUG',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(rCta.nodeId, 96, 32);
+  await text(rCta.nodeId, '立即复刻', { size: 13, style: 'Medium', color: C.green });
+  return feat.nodeId;
+}
+
 /** Level-2：首位突出「复刻」+ 下方变身风格瀑布流 */
 async function buildHubWaterfallPage(hub, index) {
-  const replica = replicaOf(hub);
+  const replicas = replicasOf(hub);
   const styles = stylizeOf(hub);
   const page = await phone(`01${hub.id === 'person' ? 'a' : hub.id === 'pet' ? 'b' : 'c'} ${hub.name}·风格`, index);
   const nav = await rpc('create_frame', { name: 'Nav', parentId: page, height: 48 });
@@ -517,142 +716,10 @@ async function buildHubWaterfallPage(hub, index) {
     layoutAlign: 'STRETCH',
   });
 
-  // ── 突出的复刻入口（二级页第一位）──
-  const feat = await rpc('create_frame', {
-    name: `Replica/${hub.id} ${replica.name}`,
-    parentId: body.nodeId,
-    width: 370,
-  });
-  await fill(feat.nodeId, { r: 0.96, g: 0.985, b: 0.95 });
-  await rpc('set_corner_radius', { nodeId: feat.nodeId, radius: 18 });
-  await rpc('set_strokes', {
-    nodeId: feat.nodeId,
-    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.6 }],
-    strokeWeight: 1.5,
-    strokeAlign: 'INSIDE',
-  });
-  await shadow(feat.nodeId, 4, 16, 0.08);
-  await rpc('set_auto_layout', {
-    nodeId: feat.nodeId,
-    layoutMode: 'HORIZONTAL',
-    paddingLeft: 12,
-    paddingRight: 12,
-    paddingTop: 12,
-    paddingBottom: 12,
-    itemSpacing: 14,
-    counterAxisAlignItems: 'CENTER',
-  });
-  await rpc('set_layout_props', {
-    nodeId: feat.nodeId,
-    layoutSizingHorizontal: 'FILL',
-    layoutSizingVertical: 'HUG',
-  });
-
-  const rCover = await rpc('create_frame', {
-    name: `CoverWrap/Replica/${hub.id}`,
-    parentId: feat.nodeId,
-    width: 112,
-    height: 168,
-  });
-  await fill(rCover.nodeId, C.white);
-  await rpc('set_corner_radius', { nodeId: rCover.nodeId, radius: 14 });
-  await rpc('set_auto_layout', { nodeId: rCover.nodeId, layoutMode: 'NONE' });
-  await rpc('set_layout_props', {
-    nodeId: rCover.nodeId,
-    layoutSizingHorizontal: 'FIXED',
-    layoutSizingVertical: 'FIXED',
-    clipsContent: true,
-  });
-  await size(rCover.nodeId, 112, 168);
-  // 复刻示意图：contain 保证全身/全貌（脚）可见
-  await placeContainImage({
-    parentId: rCover.nodeId,
-    name: `Cover/Replica/${hub.id}`,
-    file: replica.file,
-    wrapW: 112,
-    wrapH: 168,
-    inset: 4,
-  });
-  const rBadge = await rpc('create_frame', { name: 'Badge/复刻', parentId: rCover.nodeId });
-  await fill(rBadge.nodeId, C.green);
-  await rpc('set_corner_radius', { nodeId: rBadge.nodeId, radius: 8 });
-  await rpc('set_auto_layout', {
-    nodeId: rBadge.nodeId,
-    layoutMode: 'HORIZONTAL',
-    paddingLeft: 8,
-    paddingRight: 8,
-    paddingTop: 3,
-    paddingBottom: 3,
-  });
-  await rpc('set_layout_props', {
-    nodeId: rBadge.nodeId,
-    layoutSizingHorizontal: 'HUG',
-    layoutSizingVertical: 'HUG',
-  });
-  await text(rBadge.nodeId, '复刻', { size: 10, style: 'Semi Bold', color: C.white });
-  await rpc('set_position', { nodeId: rBadge.nodeId, x: 8, y: 8 });
-
-  const rInfo = await rpc('create_frame', { name: 'ReplicaInfo', parentId: feat.nodeId });
-  await rpc('set_fills', { nodeId: rInfo.nodeId, fills: [] });
-  await rpc('set_auto_layout', {
-    nodeId: rInfo.nodeId,
-    layoutMode: 'VERTICAL',
-    itemSpacing: 8,
-  });
-  await rpc('set_layout_props', {
-    nodeId: rInfo.nodeId,
-    layoutSizingHorizontal: 'FILL',
-    layoutSizingVertical: 'HUG',
-  });
-  // 页头保留「XX全息动态」；复刻大卡：真人用「原比例全息动态」，其余仍用 hub.name
-  await text(rInfo.nodeId, hub.id === 'person' ? '原比例全息动态' : hub.name, {
-    size: 20,
-    style: 'Bold',
-  });
-  {
-    const sub = await text(rInfo.nodeId, hub.replicaBlurb || '白底轻轻落一影，原模原样还是你，先不玩变身哦', {
-      size: 12,
-      color: C.muted,
-    });
-    try {
-      await rpc('set_layout_props', {
-        nodeId: sub,
-        layoutSizingHorizontal: 'FILL',
-        layoutSizingVertical: 'HUG',
-      });
-      await rpc('set_text_properties', { nodeId: sub, textAutoResize: 'HEIGHT' });
-    } catch {
-      /* optional */
-    }
+  // ── 突出的复刻入口（可多个，如玩具：机甲 + 潮玩）──
+  for (const replica of replicas) {
+    await buildReplicaCard(hub, replica, body.nodeId);
   }
-  const rCta = await rpc('create_frame', {
-    name: `CTA/Replica/${hub.id}`,
-    parentId: rInfo.nodeId,
-    height: 32,
-  });
-  await fill(rCta.nodeId, C.white);
-  await rpc('set_strokes', {
-    nodeId: rCta.nodeId,
-    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.5 }],
-    strokeWeight: 1,
-    strokeAlign: 'INSIDE',
-  });
-  await rpc('set_corner_radius', { nodeId: rCta.nodeId, radius: 16 });
-  await rpc('set_auto_layout', {
-    nodeId: rCta.nodeId,
-    layoutMode: 'HORIZONTAL',
-    paddingLeft: 14,
-    paddingRight: 14,
-    primaryAxisAlignItems: 'CENTER',
-    counterAxisAlignItems: 'CENTER',
-  });
-  await rpc('set_layout_props', {
-    nodeId: rCta.nodeId,
-    layoutSizingHorizontal: 'HUG',
-    layoutSizingVertical: 'FIXED',
-  });
-  await size(rCta.nodeId, 96, 32);
-  await text(rCta.nodeId, '立即复刻', { size: 13, style: 'Medium', color: C.green });
 
   // ── 变身风格瀑布流 ──
   const sec = await rpc('create_frame', { name: 'Section', parentId: body.nodeId });
@@ -837,6 +904,83 @@ async function buildHubWaterfallPage(hub, index) {
       clipsContent: true,
     });
     await size(coverWrap.nodeId, COL_W, tpl.h);
+
+    // 本期未启用：封面去色 + 浅洗 +「未启用」角标；绿字改灰
+    if (!isShipTemplate(tpl.id)) {
+      const gray = await rpc('create_frame', {
+        name: 'Gray/未启用',
+        parentId: coverWrap.nodeId,
+        width: COL_W,
+        height: tpl.h,
+      });
+      await fill(gray.nodeId, { r: 0.5, g: 0.5, b: 0.5 });
+      await rpc('set_blend_mode', { nodeId: gray.nodeId, blendMode: 'COLOR' });
+      await size(gray.nodeId, COL_W, tpl.h);
+      await rpc('set_position', { nodeId: gray.nodeId, x: 0, y: 0 });
+
+      const wash = await rpc('create_frame', {
+        name: 'Wash/未启用',
+        parentId: coverWrap.nodeId,
+        width: COL_W,
+        height: tpl.h,
+      });
+      await fill(wash.nodeId, { r: 0.92, g: 0.92, b: 0.93 });
+      await rpc('set_opacity', { nodeId: wash.nodeId, opacity: 0.28 });
+      await size(wash.nodeId, COL_W, tpl.h);
+      await rpc('set_position', { nodeId: wash.nodeId, x: 0, y: 0 });
+
+      const offBadge = await rpc('create_frame', {
+        name: 'Badge/未启用',
+        parentId: coverWrap.nodeId,
+      });
+      await fill(offBadge.nodeId, { r: 0.35, g: 0.35, b: 0.35 });
+      await rpc('set_corner_radius', { nodeId: offBadge.nodeId, radius: 8 });
+      await rpc('set_auto_layout', {
+        nodeId: offBadge.nodeId,
+        layoutMode: 'HORIZONTAL',
+        paddingLeft: 8,
+        paddingRight: 8,
+        paddingTop: 3,
+        paddingBottom: 3,
+        counterAxisAlignItems: 'CENTER',
+      });
+      await rpc('set_layout_props', {
+        nodeId: offBadge.nodeId,
+        layoutSizingHorizontal: 'HUG',
+        layoutSizingVertical: 'HUG',
+      });
+      await text(offBadge.nodeId, '未启用', {
+        size: 10,
+        style: 'Semi Bold',
+        color: C.white,
+      });
+      await rpc('set_position', { nodeId: offBadge.nodeId, x: 8, y: 8 });
+
+      // Mute green accents on this card
+      try {
+        const b = await rpc('get_node', { nodeId: badge.nodeId });
+        for (const c of b.node?.children || []) {
+          if (c.type === 'TEXT') {
+            await rpc('set_fills', {
+              nodeId: c.id,
+              fills: [{ type: 'SOLID', color: { r: 0.55, g: 0.55, b: 0.55 } }],
+            });
+          }
+        }
+        const m = await rpc('get_node', { nodeId: meta.nodeId });
+        for (const c of m.node?.children || []) {
+          if (c.type === 'TEXT' && /^\d{2}$/.test(String(c.characters || c.name || ''))) {
+            await rpc('set_fills', {
+              nodeId: c.id,
+              fills: [{ type: 'SOLID', color: { r: 0.55, g: 0.55, b: 0.55 } }],
+            });
+          }
+        }
+      } catch {
+        /* optional */
+      }
+      await rpc('set_opacity', { nodeId: card.nodeId, opacity: 0.78 });
+    }
   }
 
   await sizeWidthHug(colL.nodeId, COL_W);
@@ -1016,17 +1160,24 @@ async function main() {
     hubPages[HUBS[i].id] = await buildHubWaterfallPage(HUBS[i], i + 1);
   }
 
-  // ═══════════ 03a/b/c 上传照片（按三大类分屏） ═══════════
-  const UPLOAD_GUIDE = {
-    person: 'guide-person.png',
-    pet: 'guide-pet.png',
-    toy: 'guide-toy.png',
-  };
-  const uploadPages = {};
-  for (let ui = 0; ui < HUBS.length; ui++) {
-    const hub = HUBS[ui];
-    const letter = hub.id === 'person' ? 'a' : hub.id === 'pet' ? 'b' : 'c';
-    const s2 = await phone(`03${letter} DIY·上传照片·${hub.tag}`, 4 + ui);
+  // ═══════════ 03* 上传照片（按复刻入口分屏；玩具含机甲 + 潮玩）═══════════
+  const uploadPages = {}; // key: replica.id
+  const uploadByHub = {}; // key: hub.id → primary (first replica) for style cards
+  const uploadSpecs = [];
+  for (const hub of HUBS) {
+    for (const replica of replicasOf(hub)) {
+      uploadSpecs.push({ hub, replica });
+    }
+  }
+  const uploadLetters = 'abcdefghijklmnopqrstuvwxyz';
+  for (let ui = 0; ui < uploadSpecs.length; ui++) {
+    const { hub, replica } = uploadSpecs[ui];
+    const letter = uploadLetters[ui] || String(ui);
+    const slug = replica.slug || replica.id || 'realtime';
+    const shortTag =
+      (replica.displayName || hub.tag || '').replace(/全息动态$/, '') || hub.tag;
+    const guideFile = replica.guide || `guide-${hub.id}.png`;
+    const s2 = await phone(`03${letter} DIY·上传照片·${shortTag}`, 4 + ui);
     const n2 = await rpc('create_frame', { name: 'Nav', parentId: s2, height: 48 });
     await fill(n2.nodeId, C.bg);
     await rpc('set_auto_layout', {
@@ -1045,7 +1196,7 @@ async function main() {
     await size(n2.nodeId, 390, 48);
     await makeBackHome(n2.nodeId);
     await text(n2.nodeId, 'AI 趣味创作', { size: 17, style: 'Bold' });
-    await text(n2.nodeId, hub.tag, { size: 14, style: 'Medium', color: C.green });
+    await text(n2.nodeId, shortTag, { size: 14, style: 'Medium', color: C.green });
 
     const hero = await rpc('create_frame', { name: 'Hero', parentId: s2, height: 120 });
     await fill(hero.nodeId, { r: 0.98, g: 0.975, b: 0.97 });
@@ -1190,9 +1341,8 @@ async function main() {
     });
     await rpc('set_layout_props', { nodeId: b2.nodeId, layoutGrow: 1, layoutAlign: 'STRETCH' });
 
-    // 拍摄示意图
     const guide = await rpc('create_frame', {
-      name: `Guide/${hub.id}`,
+      name: `Guide/${hub.id}/${slug}`,
       parentId: b2.nodeId,
     });
     await fill(guide.nodeId, C.white);
@@ -1215,7 +1365,7 @@ async function main() {
     });
     await text(guide.nodeId, '拍摄示意图', { size: 12, style: 'Semi Bold', color: C.muted });
     const guideWrap = await rpc('create_frame', {
-      name: `GuideWrap/${hub.id}`,
+      name: `GuideWrap/${hub.id}/${slug}`,
       parentId: guide.nodeId,
       width: 200,
       height: 240,
@@ -1230,18 +1380,27 @@ async function main() {
       clipsContent: true,
     });
     await size(guideWrap.nodeId, 200, 240);
-    // 拍摄示意图：全身 contain；留 inset 避开圆角裁脚/头；黑底与示意黑框融合
-    // 对焦准星已烘焙进 guide-*.png（源图绿十字会先 strip，避免重复）
-    await placeContainImage({
-      parentId: guideWrap.nodeId,
-      name: `GuideImg/${hub.id}`,
-      file: UPLOAD_GUIDE[hub.id],
-      wrapW: 200,
-      wrapH: 240,
-      inset: 10,
-    });
+    // 与 03a/b/c 实测一致：槽 200×240，图 165×220（3:4 示意图）
+    {
+      const iw = 165;
+      const ih = 220;
+      const x = Math.round((200 - iw) / 2);
+      const y = Math.round((240 - ih) / 2);
+      const img = await rpc('import_image', {
+        data: b64(guideFile),
+        name: `GuideImg/${hub.id}/${slug}`,
+        parentId: guideWrap.nodeId,
+        width: iw,
+        height: ih,
+        scaleMode: 'FILL',
+        x,
+        y,
+      });
+      await rpc('resize_nodes', { nodeIds: [img.nodeId], width: iw, height: ih });
+      await rpc('set_position', { nodeId: img.nodeId, x, y });
+    }
     const upload = await rpc('create_frame', {
-      name: `Upload/${hub.id}`,
+      name: `Upload/${hub.id}/${slug}`,
       parentId: b2.nodeId,
       height: 160,
     });
@@ -1317,7 +1476,7 @@ async function main() {
       ['从相册选择', false],
     ]) {
       const btn = await rpc('create_frame', {
-        name: `${lab}/${hub.id}`,
+        name: `${lab}/${hub.id}/${slug}`,
         parentId: row.nodeId,
         height: 48,
       });
@@ -1370,12 +1529,18 @@ async function main() {
       color: C.muted,
     });
 
-    uploadPages[hub.id] = s2;
+    uploadPages[replica.id] = s2;
+    if (!uploadByHub[hub.id]) uploadByHub[hub.id] = s2;
+    // hub-level alias for first replica (style cards + legacy wire)
+    if (replica === replicasOf(hub)[0]) uploadPages[hub.id] = s2;
   }
-  const s2 = uploadPages.person;
+  const s2 = uploadPages.person || uploadByHub.person;
+
+  // Mid-flow phones start after all upload screens
+  const midBase = 4 + uploadSpecs.length;
 
   // ═══════════ 04 制作抽卡 / 首帧候选 ═══════════
-  const s3 = await phone('04 DIY·首帧候选', 7);
+  const s3 = await phone('04 DIY·首帧候选', midBase);
   const n3 = await rpc('create_frame', { name: 'Nav', parentId: s3, height: 48 });
   await fill(n3.nodeId, C.bg);
   await rpc('set_auto_layout', {
@@ -1532,7 +1697,7 @@ async function main() {
   await text(panel.nodeId, '制作趣味视频', { size: 16, style: 'Bold' });
 
   for (const [lab, val] of [
-    ['视频玩法', DEMO_PLAYS[0] || '小狗跳舞'],
+    ['视频玩法', DEMO_PLAYS[0] || '宠物跳舞'],
     ['动态设置', '精致动态 · 720P · 5 秒'],
   ]) {
     const rowi = await rpc('create_frame', { name: lab, parentId: panel.nodeId, height: 52 });
@@ -1578,24 +1743,12 @@ async function main() {
   await size(cta3.nodeId, 318, 52);
   await text(cta3.nodeId, '制作趣味动态', { size: 16, style: 'Semi Bold', color: C.white });
 
-  // ═══════════ 04 选择视频玩法 Sheet ═══════════
-  const s4 = await phone('05 DIY·选择视频玩法', 8);
-  await fill(s4, { r: 0.12, g: 0.12, b: 0.14 });
-  await rpc('set_auto_layout', {
-    nodeId: s4,
-    layoutMode: 'VERTICAL',
-    itemSpacing: 0,
-    primaryAxisAlignItems: 'MAX',
-    counterAxisAlignItems: 'MIN',
-  });
-  // spacer pushes sheet to bottom
-  const dim = await rpc('create_frame', { name: 'Back/关闭玩法', parentId: s4 });
-  await fill(dim.nodeId, { r: 0.08, g: 0.08, b: 0.1 }, 0.55);
-  await rpc('set_layout_props', {
-    nodeId: dim.nodeId,
-    layoutSizingHorizontal: 'FILL',
-    layoutSizingVertical: 'FILL',
-    layoutGrow: 1,
+  // ═══════════ 04 选择视频玩法 Sheet（叠在首帧候选页上弹出）═══════════
+  const s4 = await phone('05 DIY·选择视频玩法', midBase + 1);
+  await prepareSheetOverPage(s4, s3, {
+    underlayName: 'Underlay/首帧候选',
+    dimName: 'Back/关闭玩法',
+    dimOpacity: 0.32,
   });
 
   const sheet = await rpc('create_frame', { name: 'Sheet', parentId: s4 });
@@ -1603,10 +1756,6 @@ async function main() {
   await rpc('set_corner_radius', {
     nodeId: sheet.nodeId,
     radius: 24,
-    topLeftRadius: 24,
-    topRightRadius: 24,
-    bottomLeftRadius: 0,
-    bottomRightRadius: 0,
   });
   await rpc('set_auto_layout', {
     nodeId: sheet.nodeId,
@@ -1679,7 +1828,7 @@ async function main() {
   });
 
   // Per-template plays from aigc-templates.json (prototype demo: 粘土宠物 3 备选)
-  const plays = DEMO_PLAYS.length ? DEMO_PLAYS : ['小狗跳舞', '小狗跳高', '小狗打招呼'];
+  const plays = DEMO_PLAYS.length ? DEMO_PLAYS : ['宠物跳舞', '宠物跳高', '宠物打招呼'];
   const THUMB_W = 72;
   const THUMB_H = 96; // 竖向 3:4
   for (let i = 0; i < plays.length; i++) {
@@ -1770,7 +1919,7 @@ async function main() {
   await text(sheet.nodeId, '玩法会持续更新', { size: 12, color: C.muted });
 
   // ═══════════ 05 作品详情 + 投放 ═══════════
-  const s5 = await phone('06 作品详情·投放全息舱', 9);
+  const s5 = await phone('06 作品详情·投放全息舱', midBase + 2);
   const n5 = await rpc('create_frame', { name: 'Nav', parentId: s5, height: 48 });
   await fill(n5.nodeId, C.bg);
   await rpc('set_auto_layout', {
@@ -1824,7 +1973,7 @@ async function main() {
     layoutSizingHorizontal: 'FILL',
     layoutSizingVertical: 'HUG',
   });
-  await text(titleLeft.nodeId, DEMO_PLAYS[0] || '小狗跳舞', { size: 22, style: 'Bold' });
+  await text(titleLeft.nodeId, DEMO_PLAYS[0] || '宠物跳舞', { size: 22, style: 'Bold' });
   await text(titleLeft.nodeId, '粘土宠物 · 我的作品', { size: 13, color: C.muted });
   {
     const shareBtn = await rpc('create_frame', { name: '分享', parentId: titleRow.nodeId, height: 32 });
@@ -1853,7 +2002,7 @@ async function main() {
   }
 
   const player = await rpc('create_frame', { name: 'Player', parentId: b5.nodeId, height: 240 });
-  await fill(player.nodeId, { r: 0.1, g: 0.1, b: 0.11 });
+  await fill(player.nodeId, C.white);
   await rpc('set_corner_radius', { nodeId: player.nodeId, radius: 20 });
   await rpc('set_auto_layout', { nodeId: player.nodeId, layoutMode: 'NONE' });
   await rpc('set_layout_props', {
@@ -1877,7 +2026,7 @@ async function main() {
     width: 350,
     height: 40,
   });
-  await fill(scrub.nodeId, { r: 0, g: 0, b: 0 }, 0.4);
+  await fill(scrub.nodeId, C.soft);
   await rpc('set_auto_layout', {
     nodeId: scrub.nodeId,
     layoutMode: 'HORIZONTAL',
@@ -1891,7 +2040,7 @@ async function main() {
   });
   await size(scrub.nodeId, 350, 40);
   await rpc('set_position', { nodeId: scrub.nodeId, x: 0, y: 200 });
-  await text(scrub.nodeId, '▶ 动态预览  00:05', { size: 13, color: C.white });
+  await text(scrub.nodeId, '▶ 动态预览  00:05', { size: 13, color: C.ink });
 
   const info = await rpc('create_frame', { name: 'Info', parentId: b5.nodeId });
   await fill(info.nodeId, C.white);
@@ -1990,23 +2139,12 @@ async function main() {
     await text(cont.nodeId, '继续生成', { size: 15, style: 'Semi Bold', color: C.green });
   }
 
-  // ═══════════ 06 选择播放设备 Sheet ═══════════
-  const s6 = await phone('07 选择播放设备', 10);
-  await fill(s6, { r: 0.12, g: 0.12, b: 0.14 });
-  await rpc('set_auto_layout', {
-    nodeId: s6,
-    layoutMode: 'VERTICAL',
-    itemSpacing: 0,
-    primaryAxisAlignItems: 'MAX',
-    counterAxisAlignItems: 'MIN',
-  });
-  const dim6 = await rpc('create_frame', { name: 'Back/关闭设备', parentId: s6 });
-  await fill(dim6.nodeId, { r: 0.08, g: 0.08, b: 0.1 }, 0.55);
-  await rpc('set_layout_props', {
-    nodeId: dim6.nodeId,
-    layoutSizingHorizontal: 'FILL',
-    layoutSizingVertical: 'FILL',
-    layoutGrow: 1,
+  // ═══════════ 06 选择播放设备 Sheet（叠在作品详情页上弹出）═══════════
+  const s6 = await phone('07 选择播放设备', midBase + 3);
+  await prepareSheetOverPage(s6, s5, {
+    underlayName: 'Underlay/作品详情',
+    dimName: 'Back/关闭设备',
+    dimOpacity: 0.32,
   });
 
   const sheet6 = await rpc('create_frame', { name: 'DeviceSheet', parentId: s6 });
@@ -2014,10 +2152,6 @@ async function main() {
   await rpc('set_corner_radius', {
     nodeId: sheet6.nodeId,
     radius: 24,
-    topLeftRadius: 24,
-    topRightRadius: 24,
-    bottomLeftRadius: 0,
-    bottomRightRadius: 0,
   });
   await rpc('set_auto_layout', {
     nodeId: sheet6.nodeId,
@@ -2144,12 +2278,8 @@ async function main() {
           s6,
         ],
         uploadPages,
-        hubPhones: {
-          person: hubPages.person?.phoneId,
-          pet: hubPages.pet?.phoneId,
-          toy: hubPages.toy?.phoneId,
-        },
-        hubs: HUBS.map((h) => ({ id: h.id, n: h.templates.length })),
+        uploadByHub,
+        hubs: HUBS.map((h) => ({ id: h.id, n: h.templates.length, replicas: replicasOf(h).length })),
         templates: TEMPLATES.length,
       },
       null,

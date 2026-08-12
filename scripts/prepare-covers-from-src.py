@@ -225,12 +225,15 @@ def main() -> None:
         else:
             save(cover_crop(subject_region(mecha, 0.02), BW, BH, fx=0.42, fy=0.38), out_name)
 
-    print("== L2 replica 2:3 (different crop from L1) ==")
+    print("== L2 replica 2:3 (tight contain full subject → white canvas; Figma FILL flush) ==")
     RW, RH = 768, 1152
-    save(cover_crop(subject_region(person_port, 0.04), RW, RH, fx=0.5, fy=0.48), "diy-realtime-person-clean.png")
-    # 宠物复刻：全身 contain，避免耳朵/侧边被 cover 裁掉、露原图边
-    save(contain_on_canvas(pet_a, RW, RH, pad=0.07), "diy-realtime-pet-clean.png")
-    save(cover_crop(subject_region(mecha, 0.06), RW, RH, fx=0.48, fy=0.46), "diy-realtime-toy-clean.png")
+
+    def contain_replica(im, pad=0.045):
+        return contain_on_canvas(subject_region(im, 0.04), RW, RH, pad=pad)
+
+    save(contain_replica(person_port, 0.045), "diy-realtime-person-clean.png")
+    save(contain_replica(pet_a, 0.06), "diy-realtime-pet-clean.png")
+    save(contain_replica(mecha, 0.04), "diy-realtime-toy-clean.png")
 
     print("== Waterfall / style cards 3:4 cover ==")
     CW, CH = 900, 1200

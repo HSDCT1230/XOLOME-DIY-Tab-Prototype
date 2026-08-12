@@ -1,6 +1,6 @@
 {
-  "version": "2026-08-11c",
-  "note": "v2.2: 宠物变身更名「粘土宠物」「羊毛毡宠物」；玩法名同步为宠物*；IA=三大类入口(真人/宠物/玩具)。",
+  "version": "2026-08-12e",
+  "note": "v2.2e: 复刻提示词强化=仅白底+单影、严禁改原貌/换装/加机甲；变身机甲仍为风格化。",
   "templates": [
     {
       "id": "tpl_00_realtime",
@@ -10,23 +10,24 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": false,
+      "ship": true,
       "input_note": "真人清晰照片；无风格化，白底单影复刻",
-      "image_prompt": "Keep the exact real-person identity from the reference photo. Photorealistic, natural skin and clothing, clean pure white studio photography wall, full subject in frame, 9:16 vertical, ready for hologram display. No stylization, no cartoon, no clay, no felt, no blind-box figure look. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "REPLICA only. From the uploaded real-person photo, do exactly two things: (1) place the same person on a pure white photography wall; (2) add exactly one soft cast shadow behind. Keep exact identity: face, hair, body, clothes, accessories, pose. FORBIDDEN: restyle, outfit change, mecha/armor suit, beauty retouch, cartoon/clay/felt/blind-box/Q-version. Full body, 9:16. No clutter, texture, gradient, watermark. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. Photoreal studio product shot, not a CGI redesign.",
       "plays": [
         {
           "id": "play_wave",
           "name": "挥手打招呼",
-          "video_prompt": "Same real person, gentle friendly wave toward camera, natural smile, subtle body sway, photorealistic, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame identity and clothes. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle wave toward camera."
         },
         {
           "id": "play_turn",
           "name": "原地轻轻转圈",
-          "video_prompt": "Same real person, slow small turn in place then face camera, keep identity, photorealistic, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame identity and clothes. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow turn in place then face camera."
         },
         {
           "id": "play_cheer",
           "name": "开心挥手庆祝",
-          "video_prompt": "Same real person, cheerful small celebration gesture with hands, slight bounce, photorealistic, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame identity and clothes. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Small cheerful hand wave with slight bounce."
         }
       ]
     },
@@ -38,22 +39,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform {subject} into a handmade cotton doll / knitted amigurumi plush doll (棉花娃娃). Soft looped yarn hair, round knit face with tiny black bead eyes, tiny stitched smile, soft blush. Knitted cardigan and overalls with clear stitch texture, tiny knitted booties. Chibi plush proportions, tactile yarn throughout, clean white studio background, collectible toy product photo, 9:16. Keep recognizable identity cues (hairstyle color mapping, clothing color hints). Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows. No watermark, no text.",
+      "ship": false,
+      "image_prompt": "Handmade cotton amigurumi yarn doll, looped yarn hair, knit face, black bead eyes, stitched smile and blush, knitted cardigan/overalls/booties with visible stitches, chibi plush proportions, no real skin; map hair/outfit colors from reference. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro toy product shot.",
       "plays": [
         {
           "id": "play_wave",
           "name": "挥手问好",
-          "video_prompt": "Yarn doll waves hello toward camera with stubby knit hand, soft bounce, keep yarn textures, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle wave toward camera."
         },
         {
           "id": "play_spin",
           "name": "转圈展示",
-          "video_prompt": "Yarn doll does a small turn in place to show knit outfit then faces camera, keep yarn look, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow full-body turn then face camera."
         },
         {
           "id": "play_hop",
           "name": "开心蹦跳",
-          "video_prompt": "Yarn doll does a cute small hop then lands softly, cheerful, keep knitted materials, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Cute small hop then land."
         }
       ]
     },
@@ -65,23 +67,24 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
+      "ship": true,
       "input_note": "真人照片；写实机甲战甲穿在真人身上，保留五官身份",
-      "image_prompt": "Keep the exact real-person identity from the reference photo (face, hair, body proportions). Photorealistic: the person is wearing a full sleek white/teal mecha armor suit with subtle lime energy accents; human face clearly visible (not a robot head). Clean pure white studio backdrop, full subject in frame, 9:16 vertical, product photography for hologram. Not chibi, not cartoon, not toy figure. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "Photorealistic. Keep exact person face identity, hair, body. Full white/teal mecha armor with subtle lime energy lines; human face visible, not robot head. Not chibi, not cartoon, not clay toy. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light.",
       "plays": [
         {
           "id": "play_charge",
           "name": "机甲出击",
-          "video_prompt": "Person in mecha armor steps forward and raises armored arm into attack stance, keep exact face identity, photorealistic, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Step forward into attack stance."
         },
         {
           "id": "play_guard",
           "name": "防御姿态",
-          "video_prompt": "Person in mecha armor shifts into a defensive guard pose with armored arms raised, keep exact face identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Raise arms into defensive guard."
         },
         {
           "id": "play_powerup",
           "name": "能量蓄力",
-          "video_prompt": "Mecha armor chest and joint lights glow with energy charge while person stands ready, keep exact face identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Chest/joint energy glow while standing ready."
         }
       ]
     },
@@ -93,23 +96,24 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
+      "ship": false,
       "input_note": "仅需正脸自拍；生图只保留用户脸，身体/服装完全采用学院风BJD模板身",
-      "image_prompt": "User provides a front-facing face selfie only. Extract and keep ONLY the user's face identity (eyes, brows, nose, mouth, face shape). Discard user's body, clothes, background, and hair length if conflicting. Place that face onto the exact academy-style BJD doll body from the template reference: porcelain BJD skin, large glass-like doll eyes adapted to user iris color, short neat dark brown bob (template hair), light gray tailored blazer, white collared shirt, charcoal pleated tennis skirt, black loafers, straight standing ID-photo pose, arms at sides, facing camera. Match the template body proportions, outfit, and composition exactly — same academy BJD ID look as the reference. Clean pure white studio backdrop, full body in frame, 9:16 vertical ID / product photo. No watermark, no text. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "High-end BJD academy ID photo. Keep only face identity from selfie; discard body/clothes/background. Fixed template body: porcelain BJD skin, large doll eyes, dark brown shoulder-length center-part hair, light gray blazer, white shirt, charcoal pleated tennis skirt, black loafers, standing ID pose arms at sides facing camera. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light.",
       "plays": [
         {
           "id": "play_blink",
           "name": "证件照眨眼",
-          "video_prompt": "Academy BJD ID doll (bjd学院风证件照) does a soft natural blink while holding the formal standing pose, keep template body and uniform, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Soft natural blink, pose held."
         },
         {
           "id": "play_smile",
           "name": "浅浅微笑",
-          "video_prompt": "Academy BJD ID doll shows a subtle polite smile then returns neutral, keep standing ID pose and school uniform body, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Polite slight smile then neutral."
         },
         {
           "id": "play_nod",
           "name": "轻轻点头",
-          "video_prompt": "Academy BJD ID doll gives a small formal nod then faces camera again, keep template outfit and doll body, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Single solemn nod."
         }
       ]
     },
@@ -121,23 +125,24 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
+      "ship": false,
       "input_note": "真实人物照片 → 高定爱豆风 BJD（bjd高定爱豆）",
-      "image_prompt": "Transform the real person in the reference photo into a high-end ball-jointed doll (BJD) in haute-couture idol style (bjd高定爱豆). Porcelain-smooth resin doll skin, large expressive BJD eyes with refined makeup, delicate doll facial proportions while keeping recognizable identity cues (face shape, hair color mapping). Slender BJD body. High-fashion all-black idol stage outfit vibe: cropped leather jacket, fitted leather pants with silver zip details, chain belt, sheer mesh overskirt, knee-high boots (adapt colors/details to subject when needed but keep premium idol couture feeling). Full body product render on clean off-white studio background, collectible doll photography, 9:16. No watermark, no text. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "High-end BJD haute-couture idol, porcelain resin skin, large BJD eyes and makeup, slender BJD body; black couture stage outfit (cropped leather jacket, zip leather pants, chain belt, sheer overskirt, boots); map recognizable face/hair cues from reference. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light.",
       "plays": [
         {
           "id": "play_pose",
           "name": "爱豆定格pose",
-          "video_prompt": "BJD haute-couture idol doll (bjd高定爱豆) strikes a sharp fashion pose toward camera, slight hair sway, keep resin doll look and couture outfit, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Sharp fashion idol pose."
         },
         {
           "id": "play_turn",
           "name": "转圈展示高定",
-          "video_prompt": "BJD haute-couture idol doll (bjd高定爱豆) does a slow elegant turn to show couture outfit then faces camera, keep BJD joints/resin material, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow turn in place then face camera."
         },
         {
           "id": "play_wave",
           "name": "舞台挥手",
-          "video_prompt": "BJD haute-couture idol doll (bjd高定爱豆) gives a graceful idol stage wave and soft smile, keep doll proportions and fashion look, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle wave toward camera."
         }
       ]
     },
@@ -149,22 +154,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform {subject} into a LEGO / BrickHeadz-style collectible minifigure character (乐高角色). Oversized square blocky head with rounded brick edges, glossy ABS plastic toy finish, stud-and-brick construction look. Keep recognizable identity cues (hair/helmet colors, outfit colors, facial vibe) mapped onto brick parts. Standing full-body three-quarter or front product pose on pure white studio backdrop, soft single ground shadow, premium toy render, 9:16. Not voxel pixel-art, not clay, not vinyl blind-box. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows. No watermark, no text.",
+      "ship": false,
+      "image_prompt": "LEGO BrickHeadz-style brick figure, oversized rounded square head, glossy ABS plastic stud construction; map hair/helmet/outfit colors and facial vibe onto bricks. No voxel pixel-art, clay, or vinyl blind-box. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro brick product shot.",
       "plays": [
         {
           "id": "play_walk",
           "name": "积木行走",
-          "video_prompt": "LEGO BrickHeadz-style figure walks in place with blocky limb motion, keep glossy plastic brick look, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Blocky walk-in-place cycle."
         },
         {
           "id": "play_jump",
           "name": "积木跳跃",
-          "video_prompt": "LEGO BrickHeadz-style figure hops up and lands solidly, brick parts stay assembled, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Happy little jump then land, keep exact identity."
         },
         {
           "id": "play_attack",
           "name": "英雄出击",
-          "video_prompt": "LEGO BrickHeadz-style hero figure steps forward into a power pose / light punch, cape or torso bricks shift slightly, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Step into hero punch pose."
         }
       ]
     },
@@ -176,23 +182,24 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
+      "ship": false,
       "input_note": "自拍即可（可半身/大头），AI 补全身 → 手持手机潮玩盲盒娃",
-      "image_prompt": "User upload is a selfie and may be face-only or half-body (not a full-body photo). First invent a coherent full-body casual street look that matches the selfie identity, then transform into a trendy blind-box vinyl doll (Pop Mart–like collectible / 自拍盲盒). Soft 3D designer-toy proportions (slightly larger head, smooth plastic skin), glossy vinyl finish. Standing full-body facing camera, holding a smartphone at chest height in one hand as if checking a selfie, other arm relaxed. Casual outfit vibe matching the template cover: oversized cream sweatshirt over a white tee, blue jeans with rolled cuffs, clean white sneakers, small bright crossbody bag. Soft smile, large sparkling eyes, keep recognizable face/hairstyle/clothing color cues from the selfie. Pure white studio backdrop, full figure in frame, product shot, 9:16. Do not crop to bust only. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "Pop Mart vinyl blind-box doll, soft designer-toy proportions, glossy vinyl skin, large eyes soft smile; standing full body facing camera, one hand holding phone at chest height as if checking selfie, other arm relaxed; cream oversized sweatshirt over white tee, rolled jeans, white sneakers, bright crossbody bag; keep selfie face/hair/outfit color cues; complete full body if selfie is half-body; no bust-only crop. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro toy product shot.",
       "plays": [
         {
           "id": "play_check",
           "name": "看手机自拍",
-          "video_prompt": "Selfie blind-box vinyl doll glances at the phone screen then smiles toward camera, slight phone tilt, keep casual street outfit and toy look, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Glance at phone then smile to camera."
         },
         {
           "id": "play_peace",
           "name": "比耶自拍",
-          "video_prompt": "Selfie blind-box vinyl doll raises a peace sign beside the phone for a cute selfie pose, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Peace sign selfie pose beside phone."
         },
         {
           "id": "play_spin",
           "name": "转圈展示",
-          "video_prompt": "Selfie blind-box vinyl doll does a small spin to show sweatshirt, jeans and crossbody bag, then faces camera with phone still in hand, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow full-body turn then face camera."
         }
       ]
     },
@@ -204,22 +211,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform {subject} into a tired office-worker blind-box vinyl figure (打工人盲盒). Cute Pop-Mart-like proportions, glossy vinyl toy finish. Exhausted expression with half-closed eyes and under-eye bags, short bob hair. Business casual: light cardigan over shirt, trousers, lanyard with ID badge. Sitting on a small office chair with a laptop on the lap and a takeaway coffee cup in hand, clean white studio backdrop, full figure product shot, 9:16. Keep recognizable identity cues. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Pop Mart tired office-worker vinyl blind-box figure, cute proportions, half-closed eyes under-eye bags, short hair; business casual cardigan shirt trousers, ID lanyard; sitting on mini office chair with laptop on lap and takeaway coffee; keep recognizable cues from reference. Full figure, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro toy product shot.",
       "plays": [
         {
           "id": "play_type",
           "name": "敲键盘加班",
-          "video_prompt": "Office blind-box figure types on a tiny laptop, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Type on tiny laptop."
         },
         {
           "id": "play_stretch",
           "name": "伸个懒腰",
-          "video_prompt": "Office blind-box figure stretches arms after work, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Stretch arms."
         },
         {
           "id": "play_coffee",
           "name": "摸鱼喝咖啡",
-          "video_prompt": "Office blind-box figure sneaky coffee break sip, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Sip takeaway coffee."
         }
       ]
     },
@@ -231,22 +239,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform {subject} into a 3D RPG character standee / figure illustration. Fantasy adventure outfit, heroic pose, detailed but clean, pure white studio backdrop, collectible render, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "RPG character collectible figure, fantasy adventure outfit, heroic pose, miniature props; map face/hair/outfit colors from reference; matte resin/vinyl, no real skin. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro toy product shot.",
       "plays": [
         {
           "id": "play_draw",
           "name": "拔剑亮相",
-          "video_prompt": "RPG figure draws weapon and settles into battle stance, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Draw weapon into battle stance."
         },
         {
           "id": "play_cast",
           "name": "施法吟唱",
-          "video_prompt": "RPG figure casts a soft spell with glowing hands, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Short soft spell cast with glowing hands."
         },
         {
           "id": "play_victory",
           "name": "胜利姿势",
-          "video_prompt": "RPG figure victory pose, slight cheer, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Victory pose with slight cheer."
         }
       ]
     },
@@ -258,22 +267,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform {subject} into a miniature cafe check-in diorama figure. Cozy coffee shop props (cup, table, small plant), warm soft light, cute desktop collectible, pure white studio backdrop, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Pop Mart blind-box figure, Q-version soft clay-vinyl chibi girl, large head short body, matte resin, simplified carved features, stubby limbs, no real skin pores, no real human face structure; map hair color and outfit colors from reference. Girl plus entire miniature cozy cafe diorama fixed on one white circular figure base; character must not float or detach; round wood table, coffee cup, croissant, mini chalkboard menu, small plant, arched window all within base. Pure white seamless background. Soft directional light front-right 15°; only one shadow: either soft circular contact shadow under base (diameter 1.3–1.6× base, center-aligned, gaussian soft edge) OR single soft cast on white wall behind base. No multi-shadows, no long trailing human shadow, no hard black shadow. C4D Octane macro designer-toy product photography, warm cozy grade.",
       "plays": [
         {
           "id": "play_cheers",
           "name": "举杯cheers",
-          "video_prompt": "Cafe figure lifts coffee cup for a cheers toward camera, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Lift coffee cup for cheers toward camera."
         },
         {
           "id": "play_sip",
           "name": "慢慢喝一口",
-          "video_prompt": "Cafe figure gently sips from the cup, cozy mood, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle sip from the cup."
         },
         {
           "id": "play_checkin",
           "name": "挥手打卡",
-          "video_prompt": "Cafe figure waves as if checking in for a photo, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Wave as if checking in for a photo."
         }
       ]
     },
@@ -285,22 +295,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform the family/group in the reference photo into a 3D family portrait figurine set. Preserve relative ages, hairstyles, clothing colors. pure white studio backdrop, collectible sculpture, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "3D family portrait figurine set on shared base; preserve relative ages, hairstyles, clothing colors from group photo; simplified carved faces, matte resin, no real skin. Full group, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro sculpture product shot.",
       "plays": [
         {
           "id": "play_wave_all",
           "name": "全家挥手",
-          "video_prompt": "Family figurines wave together toward camera, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Everyone waves together."
         },
         {
           "id": "play_hug",
           "name": "温暖拥抱",
-          "video_prompt": "Family figurines lean into a gentle group hug, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle group hug."
         },
         {
           "id": "play_heart",
           "name": "比心庆祝",
-          "video_prompt": "Family figurines make heart / celebration gestures, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Heart or celebration gesture."
         }
       ]
     },
@@ -312,22 +323,23 @@
       "hub_name": "真人全息动态",
       "cat": "真人",
       "stylize": true,
-      "image_prompt": "Transform wedding/couple reference into a miniature wedding moment sculpture. Preserve outfits and identities, romantic soft light, pure white studio backdrop, premium collectible, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Wedding micro-sculpture figurine couple moment; map outfits and identity cues from reference; matte resin, rounded carving, no real skin. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro sculpture product shot.",
       "plays": [
         {
           "id": "play_ring",
           "name": "交换戒指",
-          "video_prompt": "Couple figurines exchange rings gesture, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Exchange rings motion."
         },
         {
           "id": "play_embrace",
           "name": "拥抱瞬间",
-          "video_prompt": "Couple figurines embrace gently, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle embrace."
         },
         {
           "id": "play_dance",
           "name": "新婚舞步",
-          "video_prompt": "Couple figurines do a small wedding sway dance, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Cute in-place dance, keep exact identity and materials."
         }
       ]
     },
@@ -339,23 +351,24 @@
       "hub_name": "宠物全息动态",
       "cat": "宠物",
       "stylize": false,
+      "ship": true,
       "input_note": "真实宠物照片；无风格化，白底单影复刻",
-      "image_prompt": "Keep the exact pet identity from the reference photo (breed, markings, fur color, face). Photorealistic pet product photo on a pure white studio backdrop, full subject in frame, 9:16 vertical, ready for hologram display. No stylization, no clay, no felt, no cartoon. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "REPLICA only. From the uploaded real pet photo, do exactly two things: (1) pure white photography wall; (2) exactly one soft cast shadow behind. Keep exact pet identity: breed, markings, face, ears, body, accessories. FORBIDDEN: clay/felt/cartoon stylization or marking changes. Full pet in frame, 9:16. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. Photoreal studio pet product shot, not a CGI redesign.",
       "plays": [
         {
-          "id": "play_wave",
-          "name": "抬头看镜头",
-          "video_prompt": "Pet looks up toward camera with a soft blink, keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "id": "play_dance",
+          "name": "宠物跳舞",
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame pet identity. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Cute in-place dance, keep exact identity and materials."
         },
         {
-          "id": "play_turn",
-          "name": "原地轻轻转圈",
-          "video_prompt": "Pet turns slowly in place then faces camera again, keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "id": "play_jump",
+          "name": "宠物跳高",
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame pet identity. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Happy little jump then land, keep exact identity."
         },
         {
-          "id": "play_cheer",
-          "name": "开心晃尾巴",
-          "video_prompt": "Pet shows a happy micro reaction (tail wag or ear perk), keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "id": "play_hello",
+          "name": "宠物打招呼",
+          "video_prompt": "Locked camera, single take, full body in frame, pure white photography wall, keep first-frame pet identity. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Sit and raise paw (or nod) to greet camera."
         }
       ]
     },
@@ -367,22 +380,23 @@
       "hub_name": "宠物全息动态",
       "cat": "宠物",
       "stylize": true,
-      "image_prompt": "Transform the real pet in the reference photo into a handmade polymer-clay pet figurine (粘土宠物). Preserve species/breed, fur color pattern, ear shape and face markings. Soft clay material, fingerprint-friendly sculpt, cute big eyes, clean white background, product photography, 9:16. No photoreal fur. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Clay pet figurine, soft handmade clay texture, large eyes; keep breed, markings, ear shape, face marks from reference pet; no real fur. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro clay toy product shot.",
       "plays": [
         {
           "id": "play_dance",
           "name": "宠物跳舞",
-          "video_prompt": "Clay pet figurine does a cute little dance in place, keep clay look and markings, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Cute in-place dance, keep exact identity and materials."
         },
         {
           "id": "play_jump",
           "name": "宠物跳高",
-          "video_prompt": "Clay pet figurine makes a small happy jump and lands, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Happy little jump then land, keep exact identity."
         },
         {
           "id": "play_hello",
           "name": "宠物打招呼",
-          "video_prompt": "Clay pet figurine sits and paws/waves hello toward camera, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Sit and raise paw (or nod) to greet camera."
         }
       ]
     },
@@ -394,50 +408,81 @@
       "hub_name": "宠物全息动态",
       "cat": "宠物",
       "stylize": true,
-      "image_prompt": "Transform the real pet in the reference photo into a needle-felted wool pet figurine (羊毛毡宠物). Preserve fur colors, markings, ear shape and body type. Soft wool fiber texture, handmade craft look, pure white studio backdrop, 9:16. No photoreal fur. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Needle-felted wool pet, fiber texture handmade look; keep fur colors, markings, ear/body shape from reference; no real fur. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro felt product shot.",
       "plays": [
         {
           "id": "play_stretch",
           "name": "宠物伸懒腰",
-          "video_prompt": "Felt pet stretches lazily, soft wool look preserved, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Stretch arms."
         },
         {
           "id": "play_paw",
           "name": "宠物扑爪",
-          "video_prompt": "Felt pet does a playful paw swipe, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Playful paw swipe."
         },
         {
           "id": "play_nuzzle",
           "name": "宠物蹭头",
-          "video_prompt": "Felt pet nuzzles / head-rubs cute greeting, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Nuzzle toward camera."
         }
       ]
     },
     {
       "id": "tpl_00_toy_realtime",
       "n": "00",
-      "name": "玩具复刻",
+      "name": "机甲复刻",
       "hub": "toy",
       "hub_name": "玩具全息动态",
       "cat": "玩具",
       "stylize": false,
-      "input_note": "玩具/载具/物件清晰照片；无风格化，白底单影复刻",
-      "image_prompt": "Keep the exact toy / vehicle / object identity from the reference photo. Photorealistic product photo on a pure white studio backdrop, full subject in frame, 9:16 vertical, ready for hologram display. No stylization beyond clean product photography. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": true,
+      "input_note": "机甲/可动模型清晰照片；无风格化，白底单影复刻",
+      "image_prompt": "REPLICA only. From the uploaded mecha/figure photo, do exactly two things: (1) pure white photography wall; (2) exactly one soft cast shadow behind. Keep the exact same mecha: shape, colors, materials, parts, wear. FORBIDDEN: swap to another mecha design, add white/teal battle armor or energy lines, chibi/Q-version, style rewrite. Full subject, 9:16. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. Photoreal studio product photo of THAT uploaded figure, not a new design.",
+      "plays": [
+        {
+          "id": "play_present",
+          "name": "正面展示",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Subtle forward tilt to present details then return upright."
+        },
+        {
+          "id": "play_spin",
+          "name": "缓慢转体",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow full-body turn then face camera."
+        },
+        {
+          "id": "play_idle",
+          "name": "待机微动",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Subtle joint idle micro-motion then settle standing."
+        }
+      ]
+    },
+    {
+      "id": "tpl_00_chaowan_realtime",
+      "n": "00b",
+      "name": "潮玩复刻",
+      "hub": "toy",
+      "hub_name": "玩具全息动态",
+      "cat": "玩具",
+      "stylize": false,
+      "ship": true,
+      "input_note": "潮玩/手办清晰照片；无风格化，白底单影复刻",
+      "image_prompt": "REPLICA only. From the uploaded art-toy/figurine photo, do exactly two things: (1) pure white photography wall; (2) exactly one soft cast shadow behind. Keep the exact same figure: shape, colors, materials, outfit, accessories. FORBIDDEN: redesign, outfit rewrite, Q-version deformation. Full body head-to-toe, 9:16. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. Photoreal studio product photo of THAT uploaded figure, not a new design.",
       "plays": [
         {
           "id": "play_wave",
-          "name": "轻微展示",
-          "video_prompt": "Toy/object does a subtle presentational tilt toward camera, keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "name": "挥手打招呼",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Gentle wave toward camera."
         },
         {
-          "id": "play_turn",
-          "name": "原地轻轻转圈",
-          "video_prompt": "Toy/object rotates slowly once then faces front, keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "id": "play_spin",
+          "name": "转圈展示",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Slow full-body turn then face camera."
         },
         {
-          "id": "play_cheer",
-          "name": "轻弹一下",
-          "video_prompt": "Toy/object makes a tiny bounce settle, keep exact identity, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "id": "play_hop",
+          "name": "开心跳一下",
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame shape and colors. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Cute small hop then land."
         }
       ]
     },
@@ -449,23 +494,24 @@
       "hub_name": "玩具全息动态",
       "cat": "玩具",
       "stylize": true,
+      "ship": false,
       "input_note": "玩具/角色照；Q版机甲收藏手办风",
-      "image_prompt": "Transform {subject} into a chibi Q-version mecha robot figure. Cute SD proportions, white/teal/lime armor accents, clean product render on white background, collectible toy look, sharp edges, soft studio shadow, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "Q-version mecha collectible figure, SD proportions, mecha armor, white/teal color bias, matte alloy/plastic mix, not human. Full body, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro mecha toy product shot.",
       "plays": [
         {
           "id": "play_charge",
           "name": "机甲出击",
-          "video_prompt": "Chibi mecha steps forward and raises weapon, energetic but stable, keep design, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Step forward into attack stance."
         },
         {
           "id": "play_guard",
           "name": "防御姿态",
-          "video_prompt": "Chibi mecha lifts shield into guard pose, slight stance shift, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Raise arms into defensive guard."
         },
         {
           "id": "play_powerup",
           "name": "能量蓄力",
-          "video_prompt": "Chibi mecha charges energy glow on chest/eyes, idle power-up animation, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Chest/joint energy glow while standing ready."
         }
       ]
     },
@@ -477,23 +523,24 @@
       "hub_name": "玩具全息动态",
       "cat": "玩具",
       "stylize": true,
+      "ship": false,
       "input_note": "载具/物件照；微缩模型全貌展示",
-      "image_prompt": "Transform reference into a miniature vehicle collectible (match vehicle type if present; otherwise cute personal mini car/scooter themed to subject colors). Die-cast / model kit look, pure white studio backdrop, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "image_prompt": "Miniature vehicle collectible model; match vehicle type if present else mini car/scooter from subject colors; alloy model finish. Full subject, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro model product shot.",
       "plays": [
         {
           "id": "play_start",
           "name": "启动加速",
-          "video_prompt": "Mini vehicle starts and rolls forward slightly, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Start and roll forward slightly."
         },
         {
           "id": "play_drift",
           "name": "小漂移",
-          "video_prompt": "Mini vehicle does a tiny drift turn, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Small drift turn then stop."
         },
         {
           "id": "play_lights",
           "name": "亮灯鸣笛",
-          "video_prompt": "Mini vehicle lights blink and subtle horn motion, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Lights flash, body vibrates lightly."
         }
       ]
     },
@@ -505,22 +552,23 @@
       "hub_name": "玩具全息动态",
       "cat": "玩具",
       "stylize": true,
-      "image_prompt": "Transform {subject} cues into a digital Guochao ornament / mythical guardian figure (auspicious beast motif inspired by subject colors). Jade, gold, lacquer accents, premium desktop ornament render on pure white studio backdrop, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Digital guochao auspicious guardian figurine, jade and gold lacquer feel; map subject color mood. Full subject, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro ornament product shot.",
       "plays": [
         {
           "id": "play_nod",
           "name": "祥瑞点头",
-          "video_prompt": "Guochao ornament nods once auspiciously, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Single solemn nod."
         },
         {
           "id": "play_glow",
           "name": "纹样发光",
-          "video_prompt": "Patterns/eyes glow softly then settle, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Pattern/eyes soft glow then settle."
         },
         {
           "id": "play_guard",
           "name": "守护姿态",
-          "video_prompt": "Ornament shifts into a guardian stance, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Raise arms into defensive guard."
         }
       ]
     },
@@ -532,30 +580,31 @@
       "hub_name": "玩具全息动态",
       "cat": "玩具",
       "stylize": true,
-      "image_prompt": "Create a miniature desktop potted plant collectible inspired by {subject} colors/mood. Ceramic pot, healthy leaves, soft daylight, pure white studio backdrop, 9:16. Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
+      "ship": false,
+      "image_prompt": "Desktop miniature potted plant collectible, ceramic pot, healthy leaves; map subject color mood. Full subject, 9:16. Pure white photography wall. Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light. C4D Octane macro still-life product shot.",
       "plays": [
         {
           "id": "play_sway",
           "name": "叶子摇摆",
-          "video_prompt": "Plant leaves sway gently in breeze, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Leaves sway in breeze."
         },
         {
           "id": "play_bloom",
           "name": "开花绽放",
-          "video_prompt": "A small bloom opens on the plant, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Small flower blooms."
         },
         {
           "id": "play_grow",
           "name": "浇水生长",
-          "video_prompt": "Subtle growth bounce after watering sparkle, 4s Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity."
+          "video_prompt": "Locked camera, single take, subject in frame, pure white photography wall, keep first-frame look and materials. Inherit first-frame lighting: front key light angled 15° right; exactly one soft shadow on the white wall behind the subject; shadow moves and deforms with motion. No extra lights or shadows; do not change light direction or intensity. 4–5s. Water sparkle then slight growth bounce."
         }
       ]
     }
   ],
   "lighting": {
-    "image_en": "Front key light from camera direction (frontal lighting), soft and even. Exactly one cast shadow behind the subject on the floor/backdrop. No multi-light setup, no strong side/rim lights, no multiple shadows.",
-    "video_en": "Strictly inherit first-frame lighting: keep frontal key light and exactly one shadow behind the subject. The single shadow must move and deform naturally with the subject motion. Do not add a second light or second shadow; do not change light direction or intensity.",
-    "image_cn": "【光影硬约束】正面打光（主光自镜头方向照向主体），柔和均匀；身后地面/背景仅有一道投影（单影）。禁止多光源、侧顶强光、脚下多重阴影、交叉阴影。",
-    "video_cn": "【光影继承·硬约束】严格继承首帧：保持正面打光与身后唯一投影；投影须随主体动作自然位移与形变。不新增第二道光/影，不改变光源方向与强度。"
+    "image": "Front soft global key light angled 15° to the right. Pure white photography wall. Exactly one soft natural cast shadow behind the subject on the white wall. No multi-shadow / second light.",
+    "image_cn": "正面偏右15度全局柔光。纯白色摄影墙。主体身后白墙上仅1处自然柔和投影。严禁多影与第二光源。",
+    "video": "Inherit first-frame: front 15°-right soft key + single soft wall shadow that moves with subject.",
+    "shared_en": "Global soft key light from front, angled 15 degrees to the right. Pure white photography wall. Exactly one soft natural cast shadow of the subject on the white wall behind, slightly to the rear-left, gaussian soft edges, darker center fading outward. No multiple shadows, no crossing shadows, no hard black shadows, no second light, no strong side/top light."
   }
 }

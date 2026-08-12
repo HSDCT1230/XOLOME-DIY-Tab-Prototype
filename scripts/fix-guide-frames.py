@@ -320,6 +320,41 @@ def soft_scrub_photo_br(photo: Image.Image) -> Image.Image:
     return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
 
 
+def strip_dark_vignette_border(im: Image.Image, thr: int = 175, min_keep: float = 0.55) -> Image.Image:
+    """Crop dark curved vignette / source black edges; keep bright studio island."""
+    g = np.asarray(im.convert("L"))
+    h, w = g.shape
+    # Row/col is "content" if enough bright pixels (studio white or subject)
+    bright = g >= thr
+    row = bright.mean(axis=1)
+    col = bright.mean(axis=0)
+    # Walk inward from edges until brightness recovers
+    y0 = 0
+    while y0 < h * 0.22 and row[y0] < 0.72:
+        y0 += 1
+    y1 = h - 1
+    while y1 > h * 0.78 and row[y1] < 0.72:
+        y1 -= 1
+    x0 = 0
+    while x0 < w * 0.22 and col[x0] < 0.72:
+        x0 += 1
+    x1 = w - 1
+    while x1 > w * 0.78 and col[x1] < 0.72:
+        x1 -= 1
+    # Safety: don't over-crop
+    if (y1 - y0) < h * min_keep or (x1 - x0) < w * min_keep:
+        return im
+    pad = max(2, min(w, h) // 120)
+    return im.crop(
+        (
+            max(0, x0 - pad),
+            max(0, y0 - pad),
+            min(w, x1 + pad + 1),
+            min(h, y1 + pad + 1),
+        )
+    )
+
+
 def trim_polaroid_margin(im: Image.Image) -> Image.Image:
     """If source is a Polaroid-style white matte, crop to the photo island."""
     g = np.asarray(im.convert("L"))
@@ -431,12 +466,18 @@ def draw_viewfinder_overlay(
     window: tuple[int, int, int, int],
     *,
     color: tuple[int, int, int] = (64, 232, 92),
+    focus_y: float | None = None,
 ) -> Image.Image:
-    """Camera-lens chrome: segmented AF +, corner brackets, thin LCD rim."""
+    """Camera-lens chrome: segmented AF +, corner brackets, thin LCD rim.
+
+    focus_y: optional 0–1 vertical bias for the AF cross within the window
+    (0=top, 0.5=center). Use ~0.32 for standing characters so + sits on the face.
+    """
     out = im.copy()
     x0, y0, x1, y1 = window
     ww, wh = x1 - x0, y1 - y0
-    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    cx = (x0 + x1) // 2
+    cy = int(round(y0 + wh * (0.5 if focus_y is None else focus_y)))
     draw = ImageDraw.Draw(out)
 
     # Inner LCD rim just inside black bezel
@@ -492,34 +533,63 @@ def rebuild_guide(
     radius: int = 52,
     *,
     feet_room: bool = False,
+    fit_pad: float = 0.0,
+    focus_y: float | None = None,
+    lens_look: bool = True,
+    margin_x: int | None = None,
+    margin_top: int | None = None,
+    margin_bot: int | None = None,
 ) -> Image.Image:
-    """Frame photo in a camera-like black viewfinder with lens look + AF overlay."""
-    margin_x, margin_top = 40, 36
-    margin_bot = 110 if feet_room else 52
-    max_w, max_h = tw - margin_x * 2, th - margin_top - margin_bot
+    """Frame photo in a camera-like black viewfinder with lens look + AF overlay.
+
+    fit_pad: extra shrink inside the photo window (0.12–0.18) so head/feet
+    clear the rounded mask — required for tall toys / horned figures.
+    lens_look: barrel + vignette on photo plate (disable when source already has dark edges).
+    """
+    mx = 40 if margin_x is None else margin_x
+    mt = 36 if margin_top is None else margin_top
+    if margin_bot is None:
+        mb = 110 if feet_room else 52
+    else:
+        mb = margin_bot
+    max_w, max_h = tw - mx * 2, th - mt - mb
+    # Keep subject clear of rounded corners / AF brackets
+    pad = max(0.0, min(0.28, fit_pad))
+    max_w = int(max_w * (1.0 - pad))
+    max_h = int(max_h * (1.0 - pad))
     iw, ih = photo.size
     scale = min(max_w / iw, max_h / ih)
     nw, nh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
     resized = photo.resize((nw, nh), Image.Resampling.LANCZOS)
-    # Optical look: barrel + vignette on the photo plate only
-    resized = apply_barrel_distortion(resized, strength=0.10)
-    resized = apply_lens_vignette(resized, start=0.42, amount=0.42, floor=0.55)
+    if lens_look:
+        resized = apply_barrel_distortion(resized, strength=0.08)
+        resized = apply_lens_vignette(resized, start=0.48, amount=0.32, floor=0.62)
     x = (tw - nw) // 2
-    y = margin_top + max(0, (max_h - nh) // 3)
+    # Center in the available photo band (equal head/foot breathing room)
+    band_top = mt
+    band_h = th - mt - mb
+    y = band_top + max(0, (band_h - nh) // 2)
     s = 4
+    # Photo window is the full band (not just the tight subject rect)
+    win_x0, win_y0 = mx, mt
+    win_x1, win_y1 = tw - mx, th - mb
     mask_hi = Image.new("L", (tw * s, th * s), 0)
     ImageDraw.Draw(mask_hi).rounded_rectangle(
-        [x * s, y * s, (x + nw) * s, (y + nh) * s],
+        [win_x0 * s, win_y0 * s, win_x1 * s, win_y1 * s],
         radius=radius * s,
         fill=255,
     )
     mask = mask_hi.resize((tw, th), Image.Resampling.LANCZOS)
-    photo_layer = Image.new("RGB", (tw, th), (0, 0, 0))
+    # Studio floor behind subject inside the viewfinder
+    photo_layer = Image.new("RGB", (tw, th), (248, 248, 248))
     photo_layer.paste(resized, (x, y))
     black = Image.new("RGB", (tw, th), (0, 0, 0))
     framed = Image.composite(photo_layer, black, mask)
-    return draw_viewfinder_overlay(framed, (x, y, x + nw, y + nh))
-
+    return draw_viewfinder_overlay(
+        framed,
+        (win_x0, win_y0, win_x1, win_y1),
+        focus_y=focus_y,
+    )
 def is_viewfinder_framed(im: Image.Image) -> bool:
     """True if image already has a dark rounded viewfinder bezel."""
     g = np.asarray(im.convert("L"))

@@ -4,20 +4,55 @@
 
 | 入口 | 位置 | 说明 |
 |------|------|------|
-| `node build-diy-flow.mjs` | `tools/figwright/`（shim） | 转发到本目录权威源 |
-| `node polish-diy-ui.mjs` | `tools/figwright/`（shim） | 转发到本目录权威源 |
-| `scripts/build-diy-flow.mjs` | **本目录（权威）** | 清空并重建 6 屏；读 `covers-v2` + `aigc-templates.json` |
+| `scripts/build-diy-flow.mjs` | **本目录（权威）** | 清空并重建全流程屏；读 `covers-v2` + `hub-taxonomy.mjs` |
 | `scripts/polish-diy-ui.mjs` | **本目录（权威）** | 中文字体 / 边框 / 比例抛光 |
+| `scripts/sync-aigc-from-hubs.mjs` | 本目录 | 从 taxonomy 同步 `aigc-templates.json` |
+| `scripts/aigc-model-prompts.mjs` | 本目录 | 模型向中/英图生图+视频提示词源 |
+| `scripts/sync-aigc-prompts-to-json.mjs` | 本目录 | 把模型向英文提示词写入 `aigc-templates.json` |
+| `scripts/patch-dim-inactive-cards.mjs` | 本目录 | 本期未启用风格卡灰显 +「未启用」角标 |
 
 前置：Figwright Connected → `127.0.0.1:3055`（见 `CONNECT_PLUGIN.txt`）。
 
 ```bash
-cd d:\cursoe_code\tools\figwright
-npm i
-node build-diy-flow.mjs
+cd "d:\cursoe_code\XOLOME DIY Tab Prototype"
+set NODE_PATH=d:\cursoe_code\tools\figwright\node_modules
+node scripts\build-diy-flow.mjs
+node scripts\polish-diy-ui.mjs
 ```
 
-本目录 `scripts/node_modules` 为 junction → `tools/figwright/node_modules`（ESM 解析 `@msgpack/msgpack`）。**勿删除** `tools/figwright/package.json` / `node_modules` / `plugin/`。
+校验（在 Figwright 工具目录）：
+
+```bash
+cd d:\cursoe_code\tools\figwright
+set NODE_PATH=%CD%\node_modules
+node scripts\verify-diy-v2-flow.mjs
+node scripts\wire-and-verify-flow.mjs
+```
+
+本目录 `scripts/node_modules` 为 junction → `tools/figwright/node_modules`。**勿删除** `tools/figwright/package.json` / `node_modules` / `plugin/`。
+
+## 资产准备（按需）
+
+| 脚本 | 说明 |
+|------|------|
+| `prepare-covers-from-src.py` | Desktop/_src → L1 hub + L2 replica + waterfall covers |
+| `prepare-chaowan-assets.py` | 潮玩复刻封面 + 拍摄示意图 |
+| `tighten-replica-covers.py` | 四个复刻左侧封面收紧主体（铺满 2:3） |
+| `fix-guide-frames.py` | 拍摄示意图：取景框 / AF / 全身 contain |
+| `fix-home-hubs.py` / `make-hub-thumbs.py` | 首页三大类横幅 / 缩略图 |
+| `fix-guides-hubs-watermarks.py` / `scrub-guide-br-watermarks.py` | 去水印 |
+
+## 热修补（已落地逻辑多半已并入 build；仅增量修 Figma 时用）
+
+| 脚本 | 说明 |
+|------|------|
+| `patch-sheets-and-blurbs.mjs` | 弹窗四角圆润 + 复刻文案模板 |
+| `patch-replica-covers-fill.mjs` | L2 复刻左侧图铺满、贴齐绿框 |
+| `patch-chaowan-guide.mjs` | 潮玩拍摄示意图热替换 |
+| `patch-sheet-underlay.mjs` | 玩法/设备弹窗透底叠层 |
+| `patch-player-white.mjs` | 详情播放器白底舞台 |
+| `patch-person-mecha-cover.mjs` | 真人变身机甲封面 |
+| `fix-l2-card-widths.mjs` / `_patch-home-v2.mjs` | 历史布局修补 |
 
 ## 工程运行时（留在 tools/figwright）
 
@@ -25,56 +60,14 @@ node build-diy-flow.mjs
 |------|------|
 | `tools/figwright/node_modules/` | RPC 依赖 |
 | `tools/figwright/plugin/` | Figma 插件 |
-| `tools/figwright/package.json` | 本地桥接工程 |
-| `tools/figwright/scripts/*.mjs` | 历史/一次性修补脚本（多数仍可用） |
-
-## 历史 / 一次性脚本（`tools/figwright/scripts/`）
-
-按主题归类；默认不必再跑，全量以 `build-diy-flow.mjs` 为准。
-
-### 构建与校验
-
-- `wait-and-rebuild-diy.mjs` / `watch-and-build.mjs` — 等待插件后重建
-- `audit-diy-prototype.mjs` / `wire-and-verify-flow.mjs` — 审计与连线校验（含标签期望）
-- `wire-mid-flow.mjs` / `wire-remaining-flow.mjs` — 中后段流程接线
-- `build-diy-prototype.legacy.mjs` — 旧版构建（covers/）
-
-### 首页瀑布流 / 封面
-
-- `fix-home-covers.mjs` / `replace-covers.mjs` / `fix-cover-fit.mjs`
-- `rebalance-waterfall.mjs` / `reorder-waterfall.mjs` / `polish-waterfall-density.mjs`
-- `enable-home-scroll.mjs` / `patch-overflow.mjs`
-- `add-adopted-templates.mjs` / `remove-travel.mjs` / `renumber-after-remove-couple.mjs`
-- `replace-clay-dog.mjs` / `replace-weather.mjs` / `replace-hero-bg.mjs`
-- `replace-blindbox-*.mjs` — 盲盒封面迭代
-
-### 标签 / DIY 入口
-
-- `add-template-tags.mjs` / `restyle-template-tags.mjs` / `restructure-tags.mjs` / `move-tags-top-right.mjs`
-- `add-diy-preview.mjs` / `add-original-diy-entry.mjs` / `finish-original-diy-entry.mjs`
-- `redesign-diy-entry.mjs` / `fix-diy-entry-banner.mjs` / `clean-diy-entry-copy.mjs`
-- `restore-search-bar.mjs`
-
-### 中后屏
-
-- `polish-page02.mjs` / `fix-page04-06.mjs` / `fix-page05-actions.mjs`
-- `fix-display-layout.mjs` / `wait-rebuild-display-fix.mjs`
-- `fix-shadows.mjs` / `fix-shadows-v2.mjs` / `fix-diy-ui.mjs`
-- `apply-user-updates.mjs`
-
-### AIGC 飞书表
-
-- `write-aigc-sheet.mjs` / `write-aigc-sheet-api.mjs`
-- `sheet-values.json` / `sheet-put-body.json` / `sheet-clear-body.json`
-
-> 上述脚本里部分仍写死 `…/diy-waterfall/…`。当前 `diy-waterfall` 与本目录资产通过 junction / 硬链兼容；新脚本请改读本目录路径。
+| `tools/figwright/scripts/verify-diy-v2-flow.mjs` | 全流程校验 |
+| `tools/figwright/scripts/wire-and-verify-flow.mjs` | 连线 + 校验 |
 
 ## 路径约定
 
 | 用途 | 权威路径 |
 |------|----------|
-| 原型包根 | `XOLOME DIY Tab Prototype/`（workspace 根，与 Miniapp / tools 同级） |
-| 正式封面 | `…/covers-v2/`（junction → `diy-waterfall/covers-v2`） |
-| AIGC JSON | `…/aigc-templates.json` |
-| 兼容旧包路径 | `XOLOme-Miniapp/docs/prototypes/XOLOME DIY Tab Prototype/` → junction 回本目录 |
-| 兼容旧根 | `…/diy-waterfall/`（资产实体仍在此；AIGC 硬链回本目录） |
+| 原型包根 | `XOLOME DIY Tab Prototype/` |
+| 正式封面 | `covers-v2/`（`_src/` 不入库） |
+| 分类 / 文案 | `hub-taxonomy.mjs` |
+| AIGC JSON | `aigc-templates.json` |
