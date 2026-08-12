@@ -1,0 +1,28 @@
+# Dependencies (use tools/figwright/node_modules via local junction)
+node_modules/
+scripts/node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.cursor/
+.workbuddy/
+
+# Python / logs / temp
+__pycache__/
+*.pyc
+*.log
+*.tmp
+.cache/
+
+# Local QA / scratch (not part of release)
+_qa/
+covers-v2/_qa/
+covers-v2/_figma_qa/
+covers-v2/_page_qa/
+covers-v2/_qa_edge/
+covers-v2/_src/
+covers-v2/_new_hub_*.png
+**/*.bak
