@@ -1,8 +1,9 @@
 /**
  * DIY v2 IA：
- * 一级：三大类入口（真人/宠物/玩具）
+ * 一级：三大类入口（真人/宠物/玩具）+ 首页最下方舱内样片条
  * 二级：首位突出「复刻」（玩具可多复刻：机甲 + 潮玩）+ 变身风格瀑布流
  * 三级：上传制作
+ * 示例：02 合集 → 02a 预览（从首页样片条进入，一键投到全息舱；不是创作第 8 步）
  */
 
 /** @typedef {{ n: string, name: string, displayName?: string, file: string, id: string, h: number, stylize: boolean, ship?: boolean, inputNote?: string, fit?: 'cover' | 'contain', guide?: string, replicaBlurb?: string, slug?: string }} HubTemplate */
@@ -208,3 +209,32 @@ export function replicasOf(hub) {
 export function stylizeOf(hub) {
   return hub.templates.filter((t) => t.stylize !== false);
 }
+
+/** 首页「舱内样片」= 小台全息舱测试素材（NAS 预设样片，不是用户历史）。UI 不展示数量/时长。 */
+export const DEMO_PRESET_WORKS = [
+  { id: 'p10', hub: 'pet', template: '宠物', play: '黑白法斗', file: 'presets/ai-video-15.png', duration: '5s', src: 'ai-video-15.mp4' },
+  { id: 'p11', hub: 'pet', template: '宠物', play: '歪头橘猫', file: 'presets/ai-video-16.png', duration: '5s', src: 'ai-video-16.mp4' },
+  { id: 'p12', hub: 'pet', template: '宠物', play: '绒毛幼犬', file: 'presets/ai-video-17.png', duration: '5s', src: 'ai-video-17.mp4' },
+  { id: 'p13', hub: 'pet', template: '宠物', play: '疾步灵缇', file: 'presets/ai-video-18.png', duration: '5s', src: 'ai-video-18.mp4' },
+  { id: 'p01', hub: 'person', template: '真人', play: '深蓝起舞', file: 'presets/ai-video-3.png', duration: '5s', src: 'ai-video-3.mp4' },
+  { id: 'p02', hub: 'person', template: '真人', play: '沙色剪影', file: 'presets/ai-video-5.png', duration: '5s', src: 'ai-video-5.mp4' },
+  { id: 'p03', hub: 'person', template: '真人', play: '托掌亮相', file: 'presets/ai-video-6.png', duration: '5s', src: 'ai-video-6.mp4' },
+  { id: 'p04', hub: 'person', template: '真人', play: '鎏金礼服', file: 'presets/ai-video-7.png', duration: '5s', src: 'ai-video-7.mp4' },
+  { id: 'p05', hub: 'person', template: '真人', play: '黑金登场', file: 'presets/ai-video-8.png', duration: '5s', src: 'ai-video-8.mp4' },
+  { id: 'p06', hub: 'person', template: '真人', play: '沙色律动', file: 'presets/ai-video-9.png', duration: '5s', src: 'ai-video-9.mp4' },
+  { id: 'p07', hub: 'person', template: '真人', play: '白缎长裙', file: 'presets/ai-video-10.png', duration: '5s', src: 'ai-video-10.mp4' },
+  { id: 'p08', hub: 'person', template: '机甲', play: '红金战甲', file: 'presets/ai-video.png', duration: '5s', src: 'ai-video.mp4' },
+  { id: 'p09', hub: 'person', template: '机甲', play: '红金出击', file: 'presets/ai-video-11.png', duration: '5s', src: 'ai-video-11.mp4' },
+  { id: 'p14', hub: 'toy', template: '潮玩', play: '小角潮玩', file: 'presets/ai-video-19.png', duration: '5s', src: 'ai-video-19.mp4' },
+  { id: 'p15', hub: 'toy', template: '潮玩', play: '条纹小偶', file: 'presets/ai-video-20.png', duration: '5s', src: 'ai-video-20.mp4' },
+  { id: 'p16', hub: 'toy', template: '潮玩', play: '酷感潮玩', file: 'presets/ai-video-21.png', duration: '5s', src: 'ai-video-21.mp4' },
+  { id: 'p17', hub: 'toy', template: '潮玩', play: '粉绿潮玩', file: 'presets/ai-video-23.png', duration: '5s', src: 'ai-video-23.mp4' },
+  { id: 'p18', hub: 'toy', template: '机甲', play: '三色机体', file: 'presets/ai-video-2.png', duration: '5s', src: 'ai-video-2.mp4' },
+  { id: 'p19', hub: 'toy', template: '机甲', play: '元祖机体', file: 'presets/ai-video-4.png', duration: '5s', src: 'ai-video-4.mp4' },
+  { id: 'p20', hub: 'toy', template: '机甲', play: '重装灰甲', file: 'presets/ai-video-22.png', duration: '5s', src: 'ai-video-22.mp4' },
+  { id: 'p21', hub: 'toy', template: '机甲', play: '星核魔神', file: 'presets/ai-video-24.png', duration: '5s', src: 'ai-video-24.mp4' },
+  { id: 'p22', hub: 'toy', template: '机甲', play: '灰甲守卫', file: 'presets/ai-video-26.png', duration: '5s', src: 'ai-video-26.mp4' },
+  { id: 'p23', hub: 'toy', template: '机甲', play: '赤白勇者', file: 'presets/ai-video-27.png', duration: '5s', src: 'ai-video-27.mp4' },
+  { id: 'p24', hub: 'toy', template: '机甲', play: '光刃出击', file: 'presets/ai-video-36.png', duration: '5s', src: 'ai-video-36.mp4' },
+];
+export const DEMO_LIBRARY_WORKS = DEMO_PRESET_WORKS;

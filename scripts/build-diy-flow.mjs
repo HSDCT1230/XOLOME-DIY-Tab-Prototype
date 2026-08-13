@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { encode, decode } from '@msgpack/msgpack';
-import { HUBS, allTemplates, replicaOf, replicasOf, stylizeOf, isShipTemplate } from '../hub-taxonomy.mjs';
+import { HUBS, allTemplates, replicaOf, replicasOf, stylizeOf, isShipTemplate, DEMO_PRESET_WORKS } from '../hub-taxonomy.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 /** Prototype root: …/XOLOME DIY Tab Prototype */
@@ -17,6 +17,7 @@ const AIGC_SPEC = JSON.parse(
   readFileSync(join(PROTO_ROOT, 'aigc-templates.json'), 'utf8'),
 );
 const RPC = 'http://127.0.0.1:3055/rpc';
+const PIN_SESSION = process.env.FIGWRIGHT_SESSION_ID || null;
 
 /** Demo plays on page 04/05 — 本期演示用宠物复刻 3 备选；实装按 template_id 切换。 */
 const DEMO_PLAYS = (AIGC_SPEC.templates.find((t) => t.id === 'tpl_00_pet_realtime')?.plays || []).map(
@@ -62,7 +63,12 @@ async function fillLinearVertical(nodeId, stops) {
 
 async function rpc(toolName, args = {}) {
   const requestId = randomUUID();
-  const body = encode({ requestId, toolName, args });
+  const body = encode({
+    requestId,
+    toolName,
+    args,
+    ...(PIN_SESSION ? { sessionId: PIN_SESSION } : {}),
+  });
   const res = await fetch(RPC, {
     method: 'POST',
     headers: { 'content-type': 'application/msgpack', host: '127.0.0.1:3055' },
@@ -91,16 +97,18 @@ async function shadow(id, y = 8, r = 24, a = 0.08) {
   });
 }
 
-async function text(parentId, characters, { size = 14, style = 'Regular', color = C.ink } = {}) {
+async function text(parentId, characters, { size = 14, style = 'Regular', color = C.ink, letterSpacing } = {}) {
   const t = await rpc('create_text', { parentId, characters });
   // Inter 对中文显示不佳；微软雅黑仅 Regular/Bold
   const yahei = style === 'Bold' || style === 'Semi Bold' ? 'Bold' : 'Regular';
-  await rpc('set_text_properties', {
+  const props = {
     nodeId: t.nodeId,
     fontSize: size,
     fontName: { family: 'Microsoft YaHei', style: yahei },
     lineHeight: { unit: 'PERCENT', value: 140 },
-  });
+  };
+  if (letterSpacing != null) props.letterSpacing = { unit: 'PERCENT', value: letterSpacing };
+  await rpc('set_text_properties', props);
   await fill(t.nodeId, color);
   return t.nodeId;
 }
@@ -311,7 +319,632 @@ async function prepareSheetOverPage(phoneId, underlayPageId, { underlayName, dim
   return { underlayId: under.nodeId, dimId: dim.nodeId };
 }
 
-/** Shared back-to-home control used across upload + mid-flow screens */
+async function makeWorkCard(parentId, work) {
+  const W = 171;
+  const card = await rpc('create_frame', {
+    name: `Work/${work.id}`,
+    parentId,
+    width: W,
+  });
+  await fill(card.nodeId, C.white);
+  await rpc('set_corner_radius', { nodeId: card.nodeId, radius: 16 });
+  await rpc('set_auto_layout', {
+    nodeId: card.nodeId,
+    layoutMode: 'VERTICAL',
+    itemSpacing: 0,
+  });
+  await rpc('set_layout_props', {
+    nodeId: card.nodeId,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'HUG',
+    clipsContent: true,
+  });
+  await sizeWidthHug(card.nodeId, W);
+  await shadow(card.nodeId, 4, 14, 0.06);
+
+  const coverH = 214;
+  const cover = await rpc('create_frame', {
+    name: `WorkCover/${work.id}`,
+    parentId: card.nodeId,
+    width: W,
+    height: coverH,
+  });
+  await fill(cover.nodeId, C.white);
+  await rpc('set_auto_layout', { nodeId: cover.nodeId, layoutMode: 'NONE' });
+  await rpc('set_layout_props', {
+    nodeId: cover.nodeId,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+  });
+  await size(cover.nodeId, W, coverH);
+  await placeContainImage({
+    parentId: cover.nodeId,
+    name: `WorkImg/${work.id}`,
+    file: work.file,
+    wrapW: W,
+    wrapH: coverH,
+    inset: 8,
+  });
+
+  const meta = await rpc('create_frame', { name: 'WorkMeta', parentId: card.nodeId });
+  await fill(meta.nodeId, C.white);
+  await rpc('set_auto_layout', {
+    nodeId: meta.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingTop: 8,
+    paddingBottom: 10,
+    itemSpacing: 2,
+  });
+  await rpc('set_layout_props', {
+    nodeId: meta.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(meta.nodeId, work.play, { size: 13, letterSpacing: 4 });
+  await text(meta.nodeId, work.template, { size: 11, color: C.muted, letterSpacing: 6 });
+  return card.nodeId;
+}
+
+async function buildWorksLibraryPage(index) {
+  const page = await phone('02 示例作品', index);
+  const nav = await rpc('create_frame', { name: 'Nav', parentId: page, height: 48 });
+  await fill(nav.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: nav.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 16,
+    paddingRight: 16,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', {
+    nodeId: nav.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(nav.nodeId, 390, 48);
+  await makeBackHome(nav.nodeId);
+  await text(nav.nodeId, '舱内样片', { size: 17, style: 'Bold' });
+  const navPad = await text(nav.nodeId, '‹ 首页', { size: 15, color: C.muted });
+  await rpc('set_opacity', { nodeId: navPad, opacity: 0 });
+
+  const head = await rpc('create_frame', { name: 'LibHead', parentId: page, width: 390 });
+  await fill(head.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: head.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingTop: 4,
+    paddingBottom: 8,
+    itemSpacing: 4,
+  });
+  await rpc('set_layout_props', {
+    nodeId: head.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(head.nodeId, '舱内效果', { size: 20, letterSpacing: 6 });
+  await text(head.nodeId, '点开即可投到全息舱', { size: 12, color: C.muted, letterSpacing: 2 });
+
+  const chips = await rpc('create_frame', { name: 'Chips', parentId: page, width: 390 });
+  await fill(chips.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: chips.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingBottom: 8,
+    itemSpacing: 8,
+  });
+  await rpc('set_layout_props', {
+    nodeId: chips.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  for (const [lab, on] of [
+    ['全部', true],
+    ['宠物', false],
+    ['真人', false],
+    ['玩具', false],
+  ]) {
+    const chip = await rpc('create_frame', { name: `Chip/${lab}`, parentId: chips.nodeId, height: 28 });
+    await fill(chip.nodeId, on ? C.green : C.white);
+    if (!on) {
+      await rpc('set_strokes', {
+        nodeId: chip.nodeId,
+        strokes: [{ type: 'SOLID', color: C.line }],
+        strokeWeight: 1,
+      });
+    }
+    await rpc('set_corner_radius', { nodeId: chip.nodeId, radius: 14 });
+    await rpc('set_auto_layout', {
+      nodeId: chip.nodeId,
+      layoutMode: 'HORIZONTAL',
+      paddingLeft: 12,
+      paddingRight: 12,
+      primaryAxisAlignItems: 'CENTER',
+      counterAxisAlignItems: 'CENTER',
+    });
+    await rpc('set_layout_props', {
+      nodeId: chip.nodeId,
+      layoutSizingHorizontal: 'HUG',
+      layoutSizingVertical: 'FIXED',
+    });
+    await size(chip.nodeId, 56, 28);
+    await text(chip.nodeId, lab, {
+      size: 12,
+      style: on ? 'Bold' : 'Regular',
+      color: on ? C.white : C.ink,
+    });
+  }
+
+  const body = await rpc('create_frame', { name: 'LibBody', parentId: page, width: 390 });
+  await fill(body.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: body.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 4,
+    paddingBottom: 20,
+    itemSpacing: 10,
+  });
+  await rpc('set_layout_props', {
+    nodeId: body.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+    clipsContent: false,
+    overflowDirection: 'NONE',
+  });
+
+  for (let i = 0; i < DEMO_PRESET_WORKS.length; i += 2) {
+    const row = await rpc('create_frame', { name: `LibRow/${i / 2}`, parentId: body.nodeId });
+    await rpc('set_fills', { nodeId: row.nodeId, fills: [] });
+    await rpc('set_auto_layout', {
+      nodeId: row.nodeId,
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: 10,
+    });
+    await rpc('set_layout_props', {
+      nodeId: row.nodeId,
+      layoutSizingHorizontal: 'FILL',
+      layoutSizingVertical: 'HUG',
+    });
+    await makeWorkCard(row.nodeId, DEMO_PRESET_WORKS[i]);
+    if (DEMO_PRESET_WORKS[i + 1]) await makeWorkCard(row.nodeId, DEMO_PRESET_WORKS[i + 1]);
+  }
+
+  await rpc('set_layout_props', {
+    nodeId: page,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'HUG',
+    clipsContent: false,
+    overflowDirection: 'NONE',
+    numberOfFixedChildren: 0,
+  });
+  await rpc('rename_node', { nodeId: page, name: '02 示例作品（全高）' }).catch(() => {});
+  const full = (await rpc('get_node', { nodeId: page })).node;
+  const phoneId = await makeScrollPhone(page, '02 手机预览·可滚动', (full?.x || 0) + 390 + 60, full?.y || 0);
+  return { designId: page, phoneId };
+}
+
+async function makeScrollPhone(sourceId, name, x, y) {
+  const phonePv = await rpc('create_frame', {
+    name,
+    x,
+    y,
+    width: 390,
+    height: 844,
+  });
+  await fill(phonePv.nodeId, C.bg);
+  await rpc('set_auto_layout', { nodeId: phonePv.nodeId, layoutMode: 'VERTICAL', itemSpacing: 0 });
+  await rpc('set_layout_props', {
+    nodeId: phonePv.nodeId,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+    overflowDirection: 'VERTICAL',
+    numberOfFixedChildren: 0,
+  });
+  await size(phonePv.nodeId, 390, 844);
+  const cloned = await rpc('clone_node', { nodeId: sourceId });
+  await rpc('rename_node', { nodeId: cloned.nodeId, name: `${name}·内容` });
+  await rpc('reparent_nodes', { nodeIds: [cloned.nodeId], newParentId: phonePv.nodeId });
+  await rpc('set_layout_props', {
+    nodeId: cloned.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+    clipsContent: false,
+    overflowDirection: 'NONE',
+    numberOfFixedChildren: 0,
+  });
+  return phonePv.nodeId;
+}
+
+async function fillPresetDetail(pageId, work = DEMO_PRESET_WORKS[0]) {
+  const nav = await rpc('create_frame', { name: 'Nav', parentId: pageId, height: 48 });
+  await fill(nav.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: nav.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 16,
+    paddingRight: 16,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', { nodeId: nav.nodeId, layoutSizingHorizontal: 'FILL', layoutSizingVertical: 'FIXED' });
+  await size(nav.nodeId, 390, 48);
+  const back = await rpc('create_frame', { name: 'Back/示例', parentId: nav.nodeId });
+  await rpc('set_fills', { nodeId: back.nodeId, fills: [] });
+  await rpc('set_auto_layout', {
+    nodeId: back.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 4,
+    paddingRight: 8,
+    paddingTop: 8,
+    paddingBottom: 8,
+  });
+  await text(back.nodeId, '‹ 返回', { size: 15, color: C.green, letterSpacing: 2 });
+  await rpc('set_layout_props', {
+    nodeId: back.nodeId,
+    layoutSizingHorizontal: 'HUG',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(nav.nodeId, '示例详情', { size: 17, style: 'Bold' });
+  const navPad = await text(nav.nodeId, '‹ 返回', { size: 15, color: C.muted });
+  await rpc('set_opacity', { nodeId: navPad, opacity: 0 });
+
+  const body = await rpc('create_frame', { name: 'Body', parentId: pageId });
+  await fill(body.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: body.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 0,
+    paddingRight: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    itemSpacing: 0,
+  });
+  await rpc('set_layout_props', {
+    nodeId: body.nodeId,
+    layoutGrow: 1,
+    layoutAlign: 'STRETCH',
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FILL',
+  });
+
+  const head = await rpc('create_frame', { name: 'DetailHead', parentId: body.nodeId });
+  await fill(head.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: head.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingTop: 10,
+    paddingBottom: 8,
+    itemSpacing: 4,
+  });
+  await rpc('set_layout_props', {
+    nodeId: head.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(head.nodeId, work.play, { size: 22, style: 'Bold' });
+  await text(head.nodeId, '舱内样片，一键投到全息舱', { size: 13, color: C.muted });
+
+  const player = await rpc('create_frame', { name: 'Player', parentId: body.nodeId, height: 560 });
+  await fill(player.nodeId, { r: 0.968, g: 0.968, b: 0.965 });
+  await rpc('set_auto_layout', { nodeId: player.nodeId, layoutMode: 'NONE' });
+  await rpc('set_layout_props', {
+    nodeId: player.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FILL',
+    layoutGrow: 1,
+    clipsContent: true,
+  });
+
+  const acts = await rpc('create_frame', { name: 'Actions', parentId: body.nodeId });
+  await fill(acts.nodeId, C.bg);
+  await rpc('set_auto_layout', {
+    nodeId: acts.nodeId,
+    layoutMode: 'VERTICAL',
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingTop: 12,
+    paddingBottom: 20,
+    itemSpacing: 0,
+  });
+  await rpc('set_layout_props', { nodeId: acts.nodeId, layoutSizingHorizontal: 'FILL', layoutSizingVertical: 'HUG' });
+
+  const cast = await rpc('create_frame', { name: 'CTA/投放全息舱', parentId: acts.nodeId, height: 52 });
+  await fill(cast.nodeId, C.green);
+  await rpc('set_strokes', { nodeId: cast.nodeId, strokes: [] });
+  await rpc('set_corner_radius', { nodeId: cast.nodeId, radius: 16 });
+  await shadow(cast.nodeId, 6, 16, 0.14);
+  await rpc('set_auto_layout', {
+    nodeId: cast.nodeId,
+    layoutMode: 'HORIZONTAL',
+    primaryAxisAlignItems: 'CENTER',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', {
+    nodeId: cast.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(cast.nodeId, 350, 52);
+  await text(cast.nodeId, '投放全息舱', { size: 16, style: 'Bold', color: C.white });
+
+  const after = (await rpc('get_node', { nodeId: player.nodeId })).node;
+  const wrapW = Math.max(350, Math.round(after?.width || 390));
+  const wrapH = Math.max(520, Math.round(after?.height || 560));
+  await placeContainImage({
+    parentId: player.nodeId,
+    name: 'PresetCover',
+    file: work.file,
+    wrapW,
+    wrapH,
+    inset: 8,
+  });
+}
+
+async function buildPresetDetailPage(index, work = DEMO_PRESET_WORKS[0]) {
+  const page = await phone('02a 示例详情', index);
+  await fillPresetDetail(page, work);
+  return page;
+}
+
+async function clickTo(fromId, toId) {
+  await rpc('set_reactions', {
+    nodeId: fromId,
+    reactions: [
+      {
+        trigger: { type: 'ON_CLICK' },
+        actions: [
+          {
+            type: 'NODE',
+            destinationId: toId,
+            navigation: 'NAVIGATE',
+            transition: { type: 'DISSOLVE', duration: 0.25, easing: { type: 'EASE_OUT' } },
+          },
+        ],
+      },
+    ],
+  });
+}
+
+/** Live-rebuild 02a inside the existing frame. node scripts/build-diy-flow.mjs --patch-02a */
+async function patchPresetDetailInPlace() {
+  const page = ((await rpc('search_nodes', { name: '02a 示例详情', type: 'FRAME' })).nodes || []).find(
+    (n) => n.name === '02a 示例详情',
+  );
+  if (!page) throw new Error('missing 02a 示例详情 — pin FIGWRIGHT_SESSION_ID to DIY');
+  const node = (await rpc('get_node', { nodeId: page.id })).node;
+  const kids = (node.children || []).map((c) => c.id);
+  if (kids.length) await rpc('delete_nodes', { nodeIds: kids });
+  await fillPresetDetail(page.id);
+
+  const lib =
+    ((await rpc('search_nodes', { name: '02 手机预览', type: 'FRAME' })).nodes || []).find((n) =>
+      String(n.name || '').startsWith('02 手机预览·可滚动') && !String(n.name || '').includes('内容'),
+    ) ||
+    ((await rpc('search_nodes', { name: '02 示例作品', type: 'FRAME' })).nodes || []).find((n) =>
+      String(n.name || '').startsWith('02 示例作品'),
+    );
+  if (lib) {
+    const scanned = await rpc('scan_text_nodes', { root: lib.id });
+    const texts = scanned.nodes || scanned.texts || scanned || [];
+    for (const t of texts) {
+      if (String(t.characters || '').includes('做同款')) {
+        await rpc('set_text', { nodeId: t.id, characters: '点开即可投到全息舱' });
+      }
+    }
+    const back = ((await rpc('search_nodes', { name: 'Back/示例', root: page.id })).nodes || [])[0];
+    if (back) await clickTo(back.id, lib.id);
+  }
+
+  const device = ((await rpc('search_nodes', { name: '07 ', type: 'FRAME' })).nodes || []).find((n) =>
+    String(n.name || '').startsWith('07 '),
+  );
+  const cta = ((await rpc('search_nodes', { name: 'CTA/投放全息舱', root: page.id })).nodes || []).find(
+    (n) => n.name === 'CTA/投放全息舱',
+  );
+  if (cta && device) await clickTo(cta.id, device.id);
+
+  console.log(JSON.stringify({ ok: true, page: page.id, cta: cta?.id || null, device: device?.id || null }, null, 2));
+}
+
+async function patchWorkTitles() {
+  const byId = Object.fromEntries(DEMO_PRESET_WORKS.map((w) => [w.id, w]));
+  const cards = ((await rpc('search_nodes', { name: 'Work/', type: 'FRAME' })).nodes || []).filter((n) =>
+    /^Work\/p\d+$/.test(String(n.name || '')),
+  );
+  const done = [];
+  for (const card of cards) {
+    const id = String(card.name).slice('Work/'.length);
+    const work = byId[id];
+    if (!work) continue;
+    const node = (await rpc('get_node', { nodeId: card.id })).node;
+    const meta = (node.children || []).find((c) => c.name === 'WorkMeta');
+    const title = (meta?.children || []).find((c) => c.type === 'TEXT');
+    if (!title) continue;
+    if (title.characters !== work.play) {
+      await rpc('set_text', { nodeId: title.id, characters: work.play });
+      done.push({ id, from: title.characters, to: work.play });
+    }
+  }
+  console.log(JSON.stringify({ ok: true, updated: done.length, done }, null, 2));
+}
+
+async function findWorksLibraryDesign() {
+  const nodes = (await rpc('search_nodes', { name: '02 示例作品', type: 'FRAME' })).nodes || [];
+  return nodes.find(
+    (n) =>
+      n.name === '02 示例作品' ||
+      n.name === '02 示例作品（全高）' ||
+      (String(n.name || '').startsWith('02 示例作品') && !String(n.name || '').includes('手机')),
+  );
+}
+
+async function patchWorksOrder() {
+  const page = await findWorksLibraryDesign();
+  if (!page) throw new Error('missing 02 示例作品');
+  const chips = ((await rpc('search_nodes', { name: 'Chips', type: 'FRAME', root: page.id })).nodes || []).find(
+    (n) => n.name === 'Chips',
+  );
+  if (chips) {
+    const tree = (await rpc('get_node', { nodeId: chips.id })).node;
+    const want = ['Chip/全部', 'Chip/宠物', 'Chip/真人', 'Chip/玩具'];
+    for (let i = 0; i < want.length; i++) {
+      const hit = (tree.children || []).find((c) => c.name === want[i]);
+      if (hit) await rpc('reorder_nodes', { nodeIds: [hit.id], index: i });
+    }
+  }
+
+  const body = ((await rpc('search_nodes', { name: 'LibBody', type: 'FRAME', root: page.id })).nodes || []).find(
+    (n) => n.name === 'LibBody',
+  );
+  if (!body) throw new Error('missing LibBody');
+  const cards = ((await rpc('search_nodes', { name: 'Work/', type: 'FRAME', root: page.id })).nodes || []).filter((n) =>
+    /^Work\/p\d+$/.test(String(n.name || '')),
+  );
+  const byId = Object.fromEntries(cards.map((c) => [String(c.name).slice('Work/'.length), c]));
+  const bodyNode = (await rpc('get_node', { nodeId: body.id })).node;
+  const oldRows = (bodyNode.children || []).filter((c) => String(c.name || '').startsWith('LibRow/'));
+
+  const ids = DEMO_PRESET_WORKS.map((w) => w.id);
+  const newRowIds = [];
+  for (let i = 0; i < ids.length; i += 2) {
+    const row = await rpc('create_frame', { name: `LibRow/${i / 2}`, parentId: body.id });
+    await rpc('set_fills', { nodeId: row.nodeId, fills: [] });
+    await rpc('set_auto_layout', {
+      nodeId: row.nodeId,
+      layoutMode: 'HORIZONTAL',
+      itemSpacing: 10,
+    });
+    await rpc('set_layout_props', {
+      nodeId: row.nodeId,
+      layoutSizingHorizontal: 'FILL',
+      layoutSizingVertical: 'HUG',
+    });
+    newRowIds.push(row.nodeId);
+    const a = byId[ids[i]];
+    const b = ids[i + 1] ? byId[ids[i + 1]] : null;
+    if (a) await rpc('reparent_nodes', { nodeIds: [a.id], newParentId: row.nodeId });
+    if (b) await rpc('reparent_nodes', { nodeIds: [b.id], newParentId: row.nodeId });
+  }
+  if (oldRows.length) await rpc('delete_nodes', { nodeIds: oldRows.map((r) => r.id) });
+  console.log(JSON.stringify({ ok: true, rows: newRowIds.length, first: ids.slice(0, 4) }, null, 2));
+}
+
+/** Live: 02 全高画板 + 390×844 可滚动手机预览（与首页同一套）。 */
+async function patch02Scroll() {
+  const page = await findWorksLibraryDesign();
+  if (!page) throw new Error('missing 02 示例作品 — pin FIGWRIGHT_SESSION_ID to DIY');
+
+  const libBody = ((await rpc('search_nodes', { name: 'LibBody', type: 'FRAME', root: page.id })).nodes || []).find(
+    (n) => n.name === 'LibBody',
+  );
+  if (libBody) {
+    await rpc('set_layout_props', {
+      nodeId: libBody.id,
+      layoutSizingHorizontal: 'FILL',
+      layoutSizingVertical: 'HUG',
+      clipsContent: false,
+      overflowDirection: 'NONE',
+    });
+  }
+  await rpc('set_layout_props', {
+    nodeId: page.id,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'HUG',
+    clipsContent: false,
+    overflowDirection: 'NONE',
+    numberOfFixedChildren: 0,
+  });
+  await rpc('rename_node', { nodeId: page.id, name: '02 示例作品（全高）' });
+
+  const after = (await rpc('get_node', { nodeId: page.id })).node;
+  const fullH = Math.round(after.height || 844);
+  const d02a = ((await rpc('search_nodes', { name: '02a 示例详情', type: 'FRAME' })).nodes || []).find((n) =>
+    String(n.name || '').startsWith('02a'),
+  );
+  if (d02a) {
+    await rpc('set_position', {
+      nodeId: d02a.id,
+      x: d02a.x ?? 0,
+      y: (after.y || 0) + fullH + 80,
+    });
+  }
+
+  const oldPhones = ((await rpc('search_nodes', { name: '02 手机预览', type: 'FRAME' })).nodes || []).filter(
+    (n) => String(n.name || '').startsWith('02 手机预览') && !String(n.name || '').includes('内容'),
+  );
+  if (oldPhones.length) await rpc('delete_nodes', { nodeIds: oldPhones.map((n) => n.id) });
+
+  const phoneId = await makeScrollPhone(
+    page.id,
+    '02 手机预览·可滚动',
+    (after.x || 0) + 390 + 60,
+    after.y || 0,
+  );
+
+  const homePhone =
+    ((await rpc('search_nodes', { name: '01 手机预览', type: 'FRAME' })).nodes || []).find((n) =>
+      String(n.name || '').startsWith('01 手机预览'),
+    ) ||
+    ((await rpc('search_nodes', { name: '01 首页', type: 'FRAME' })).nodes || []).find((n) =>
+      String(n.name || '').startsWith('01 首页'),
+    );
+
+  const entries = (await rpc('search_nodes', { name: 'Hub/examples' })).nodes || [];
+  for (const n of entries) {
+    if (
+      (n.name || '').startsWith('Hub/examples') ||
+      n.name === 'CTA/Hub/examples' ||
+      n.name === 'CoverWrap/Hub/examples'
+    ) {
+      await clickTo(n.id, phoneId);
+    }
+  }
+
+  if (d02a) {
+    const backs = (await rpc('search_nodes', { name: 'Back/示例', root: d02a.id })).nodes || [];
+    for (const b of backs) await clickTo(b.id, phoneId);
+    for (const rootId of [phoneId, page.id]) {
+      const works = (await rpc('search_nodes', { name: 'Work/', root: rootId })).nodes || [];
+      for (const w of works) {
+        if (/^Work\/p\d+$/.test(w.name || '')) await clickTo(w.id, d02a.id);
+      }
+    }
+  }
+
+  if (homePhone) {
+    for (const rootId of [phoneId, page.id]) {
+      const backs = (await rpc('search_nodes', { name: 'Back/首页', root: rootId })).nodes || [];
+      for (const b of backs) await clickTo(b.id, homePhone.id);
+    }
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        designId: page.id,
+        phoneId,
+        height: fullH,
+        detailY: d02a ? (after.y || 0) + fullH + 80 : null,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
 async function makeBackHome(parentId, label = '‹ 首页') {
   const back = await rpc('create_frame', { name: 'Back/首页', parentId });
   await rpc('set_fills', { nodeId: back.nodeId, fills: [] });
@@ -496,6 +1129,141 @@ async function createHubCard(parentId, hub, panelH) {
   await text(cta.nodeId, hub.cta || '玩一下', { size: 12, style: 'Bold', color: C.white });
 
   return diy.nodeId;
+}
+
+/** 首页最下方「舱内样片」：与三大类同一套卡片语言，影棚底一条横图，不拆三格。 */
+async function createExamplesHubCard(parentId, panelH = 198) {
+  const W = 358;
+  const INFO_H = 58;
+  const H = panelH;
+  const MEDIA_H = Math.max(120, H - INFO_H);
+
+  const card = await rpc('create_frame', {
+    name: 'Hub/examples 示例作品',
+    parentId,
+    width: W,
+    height: H,
+  });
+  await fill(card.nodeId, C.white);
+  await rpc('set_corner_radius', { nodeId: card.nodeId, radius: 18 });
+  await rpc('set_strokes', { nodeId: card.nodeId, strokes: [] });
+  await rpc('set_auto_layout', {
+    nodeId: card.nodeId,
+    layoutMode: 'VERTICAL',
+    itemSpacing: 0,
+    primaryAxisAlignItems: 'MIN',
+    counterAxisAlignItems: 'MIN',
+  });
+  await rpc('set_layout_props', {
+    nodeId: card.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+  });
+  await size(card.nodeId, W, H);
+  await shadow(card.nodeId, 4, 16, 0.05);
+
+  const cover = await rpc('create_frame', {
+    name: 'CoverWrap/Hub/examples',
+    parentId: card.nodeId,
+    width: W,
+    height: MEDIA_H,
+  });
+  await fill(cover.nodeId, { r: 0.968, g: 0.968, b: 0.965 });
+  await rpc('set_auto_layout', { nodeId: cover.nodeId, layoutMode: 'NONE' });
+  await rpc('set_layout_props', {
+    nodeId: cover.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: true,
+  });
+  await size(cover.nodeId, W, MEDIA_H);
+  await placeFittedImage({
+    parentId: cover.nodeId,
+    name: 'Cover/Hub/examples',
+    file: 'presets/examples-mosaic.png',
+    wrapW: W,
+    wrapH: MEDIA_H,
+    bleed: 2,
+    bleedBottom: 0,
+  });
+
+  const info = await rpc('create_frame', {
+    name: 'HubInfo',
+    parentId: card.nodeId,
+    height: INFO_H,
+  });
+  await fill(info.nodeId, { r: 0.97, g: 0.985, b: 0.96 });
+  await rpc('set_auto_layout', {
+    nodeId: info.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 14,
+    paddingRight: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
+    itemSpacing: 10,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', {
+    nodeId: info.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(info.nodeId, W, INFO_H);
+
+  const left = await rpc('create_frame', { name: 'HubText', parentId: info.nodeId });
+  await rpc('set_fills', { nodeId: left.nodeId, fills: [] });
+  await rpc('set_auto_layout', {
+    nodeId: left.nodeId,
+    layoutMode: 'VERTICAL',
+    itemSpacing: 2,
+    primaryAxisAlignItems: 'MIN',
+    counterAxisAlignItems: 'MIN',
+  });
+  await rpc('set_layout_props', {
+    nodeId: left.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  await text(left.nodeId, '舱内样片', { size: 16, style: 'Bold' });
+  {
+    const sub = await text(left.nodeId, '点开看真实效果', { size: 11, color: C.muted });
+    try {
+      await rpc('set_layout_props', {
+        nodeId: sub,
+        layoutSizingHorizontal: 'FILL',
+        layoutSizingVertical: 'HUG',
+      });
+    } catch {
+      /* optional */
+    }
+  }
+
+  const cta = await rpc('create_frame', {
+    name: 'CTA/Hub/examples',
+    parentId: info.nodeId,
+    height: 30,
+  });
+  await fill(cta.nodeId, C.green);
+  await rpc('set_strokes', { nodeId: cta.nodeId, strokes: [] });
+  await rpc('set_corner_radius', { nodeId: cta.nodeId, radius: 15 });
+  await rpc('set_auto_layout', {
+    nodeId: cta.nodeId,
+    layoutMode: 'HORIZONTAL',
+    paddingLeft: 12,
+    paddingRight: 12,
+    primaryAxisAlignItems: 'CENTER',
+    counterAxisAlignItems: 'CENTER',
+  });
+  await rpc('set_layout_props', {
+    nodeId: cta.nodeId,
+    layoutSizingHorizontal: 'HUG',
+    layoutSizingVertical: 'FIXED',
+  });
+  await size(cta.nodeId, 84, 30);
+  await text(cta.nodeId, '看看', { size: 12, style: 'Bold', color: C.white });
+  return card.nodeId;
 }
 
 
@@ -1048,6 +1816,22 @@ async function buildHubWaterfallPage(hub, index) {
 async function main() {
   console.log('Waiting…');
   await waitPlugin();
+  if (process.argv.includes('--patch-02a')) {
+    await patchPresetDetailInPlace();
+    return;
+  }
+  if (process.argv.includes('--patch-work-titles')) {
+    await patchWorkTitles();
+    return;
+  }
+  if (process.argv.includes('--patch-works-order')) {
+    await patchWorksOrder();
+    return;
+  }
+  if (process.argv.includes('--patch-02-scroll')) {
+    await patch02Scroll();
+    return;
+  }
 
   // Clear old top-level frames
   const doc = await rpc('get_document', {});
@@ -1080,10 +1864,31 @@ async function main() {
     layoutSizingVertical: 'HUG',
   });
   await text(hHead.nodeId, '快来创作你的全息搭子', { size: 24, style: 'Bold' });
-  await text(hHead.nodeId, '选原图类型，进入复刻或变身', {
-    size: 13,
-    color: C.muted,
+  const hSub = await rpc('create_frame', { name: 'HeaderSub', parentId: hHead.nodeId });
+  await rpc('set_fills', { nodeId: hSub.nodeId, fills: [] });
+  await rpc('set_auto_layout', {
+    nodeId: hSub.nodeId,
+    layoutMode: 'HORIZONTAL',
+    itemSpacing: 8,
+    primaryAxisAlignItems: 'SPACE_BETWEEN',
+    counterAxisAlignItems: 'CENTER',
   });
+  await rpc('set_layout_props', {
+    nodeId: hSub.nodeId,
+    layoutSizingHorizontal: 'FILL',
+    layoutSizingVertical: 'HUG',
+  });
+  {
+    const sub = await text(hSub.nodeId, '选原图类型，进入复刻或变身', {
+      size: 13,
+      color: C.muted,
+    });
+    await rpc('set_layout_props', {
+      nodeId: sub,
+      layoutSizingHorizontal: 'FILL',
+      layoutSizingVertical: 'HUG',
+    });
+  }
 
   const headAfter = (await rpc('get_node', { nodeId: hHead.nodeId })).node;
   const headH = Math.min(140, Math.max(72, headAfter?.height || 96));
@@ -1117,17 +1922,26 @@ async function main() {
   for (const hub of HUBS) {
     await createHubCard(body.nodeId, hub, panelH);
   }
+  await createExamplesHubCard(body.nodeId);
 
   await rpc('set_layout_props', {
     nodeId: home,
     layoutSizingHorizontal: 'FIXED',
-    layoutSizingVertical: 'FIXED',
-    clipsContent: true,
+    layoutSizingVertical: 'HUG',
+    clipsContent: false,
     overflowDirection: 'NONE',
     numberOfFixedChildren: 0,
   });
-  await size(home, 390, HOME_H);
-  await rpc('rename_node', { nodeId: home, name: '01 首页·三大类（全高）' }).catch(() => {});
+  const homeFull = (await rpc('get_node', { nodeId: home })).node;
+  const HOME_FULL_H = Math.max(HOME_H, Math.round(homeFull?.height || HOME_H));
+  await rpc('set_layout_props', {
+    nodeId: home,
+    layoutSizingHorizontal: 'FIXED',
+    layoutSizingVertical: 'FIXED',
+    clipsContent: false,
+  });
+  await size(home, 390, HOME_FULL_H);
+  await rpc('rename_node', { nodeId: home, name: '01 首页·入口（全高）' }).catch(() => {});
 
   {
     const phonePv = await rpc('create_frame', {
@@ -1155,12 +1969,12 @@ async function main() {
       nodeId: cloned.nodeId,
       layoutSizingHorizontal: 'FILL',
       layoutSizingVertical: 'FIXED',
-      clipsContent: true,
+      clipsContent: false,
       overflowDirection: 'NONE',
       numberOfFixedChildren: 0,
     });
-    await size(cloned.nodeId, 390, HOME_H);
-    console.log('home hubs', HOME_H, '+ phone', phonePv.nodeId);
+    await size(cloned.nodeId, 390, HOME_FULL_H);
+    console.log('home hubs', HOME_FULL_H, '+ phone', phonePv.nodeId);
   }
 
   // ═══════════ 01a/b/c 二级风格瀑布流 ═══════════
@@ -2269,6 +3083,20 @@ async function main() {
   await text(scan.nodeId, '扫描绑定设备', { size: 15, style: 'Semi Bold', color: C.white });
   await text(scan.nodeId, '打开相机识别二维码', { size: 11, color: { r: 0.95, g: 0.98, b: 0.92 } });
 
+  // ═══════════ 02 示例作品（首页最下方样片条进入；详情只保留「投放全息舱」）═══════════
+  const lib = await buildWorksLibraryPage(midBase + 4);
+  const sLib = lib.designId;
+  const sLibPhone = lib.phoneId;
+  const sLibDetail = await buildPresetDetailPage(midBase + 5);
+  await rpc('set_position', { nodeId: sLib, x: 0, y: HOME_FULL_H + 80 });
+  await rpc('set_position', { nodeId: sLibPhone, x: 390 + 60, y: HOME_FULL_H + 80 });
+  const libAfter = (await rpc('get_node', { nodeId: sLib })).node;
+  await rpc('set_position', {
+    nodeId: sLibDetail,
+    x: 0,
+    y: HOME_FULL_H + 80 + Math.round(libAfter.height || 3300) + 80,
+  });
+
   console.log(
     JSON.stringify(
       {
@@ -2285,11 +3113,15 @@ async function main() {
           s4,
           s5,
           s6,
+          sLib,
+          sLibPhone,
+          sLibDetail,
         ],
         uploadPages,
         uploadByHub,
         hubs: HUBS.map((h) => ({ id: h.id, n: h.templates.length, replicas: replicasOf(h).length })),
         templates: TEMPLATES.length,
+        libraryWorks: DEMO_PRESET_WORKS.length,
       },
       null,
       2,

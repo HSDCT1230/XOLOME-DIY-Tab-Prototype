@@ -1,7 +1,9 @@
 Figwright 连接说明（简）
 
-1. Figma Desktop 打开「XOLOME DIY Tab Prototype」
+1. Figma Desktop 打开「XOLOME DIY Tab Prototype」（fileKey `FX6OEIxqZvFfNkNgytpTXr`，页 `DIY Prototype`）
 2. Plugins → Development → Figwright → 确认 Connected
 3. 桥接地址：http://127.0.0.1:3055
+4. 若同时连了别的 Figma 文件：接线/校验脚本用 `FIGWRIGHT_SESSION_ID` pin 到 DIY 会话（用 Figwright `ping` 看 `sessions.all`）
+5. 未 pin 且 DIY 不是最活跃会话时，脚本会 abort，避免误改其它文件
 
 完整用法见同目录 README.md
