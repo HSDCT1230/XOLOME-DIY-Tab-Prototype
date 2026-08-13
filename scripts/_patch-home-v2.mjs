@@ -25,7 +25,7 @@ const repl = `  // ═══════════ 01 首页 · 三大类入�
     itemSpacing: 8,
   });
   await rpc('set_layout_props', { nodeId: hHead.nodeId, layoutSizingHorizontal: 'FILL', layoutSizingVertical: 'HUG' });
-  await text(hHead.nodeId, '开始创作', { size: 28, style: 'Bold' });
+  await text(hHead.nodeId, '快来创作你的全息搭子', { size: 24, style: 'Bold' });
   await text(hHead.nodeId, '按原图类型选择：真人 / 宠物 / 玩具，再挑复刻或变身风格', {
     size: 13,
     color: C.muted,

@@ -19,6 +19,9 @@ __pycache__/
 
 # Local QA / scratch (not part of release)
 _qa/
+.tmp-replica-depth/
+.tmp-ui-audit.json
+.tmp-*/
 covers-v2/_qa/
 covers-v2/_figma_qa/
 covers-v2/_page_qa/

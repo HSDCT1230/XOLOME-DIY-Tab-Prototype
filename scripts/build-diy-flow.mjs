@@ -166,15 +166,28 @@ function pngAspect(file) {
  * Cover the wrap completely (object-fit: cover):
  * image rect fills wrap (+ slight overscan), scaleMode FILL — no letterbox gaps.
  */
-async function placeFittedImage({ parentId, name, file, wrapW, wrapH, bleed = 3, bleedBottom }) {
+async function placeFittedImage({ parentId, name, file, wrapW, wrapH, bleed = 3, bleedBottom, scale = 1 }) {
   // Slight bleed so rounded card corners never reveal wrap fill as a “photo edge”
   // bleedBottom defaults to bleed; set 0 for hub banners so feet aren't clipped
-  const b = bleed;
-  const bb = bleedBottom === undefined ? bleed : bleedBottom;
-  const iw = Math.max(1, Math.round(wrapW + b * 2));
-  const ih = Math.max(1, Math.round(wrapH + b + bb));
-  const x = -b;
-  const y = -b;
+  // scale > 1 = mild zoom-in (FILL crop) for hub cards etc.
+  const s = Math.max(1, scale);
+  let iw;
+  let ih;
+  let x;
+  let y;
+  if (s > 1.001) {
+    iw = Math.max(1, Math.round(wrapW * s));
+    ih = Math.max(1, Math.round(wrapH * s));
+    x = Math.round((wrapW - iw) / 2);
+    y = Math.round((wrapH - ih) / 2);
+  } else {
+    const b = bleed;
+    const bb = bleedBottom === undefined ? bleed : bleedBottom;
+    iw = Math.max(1, Math.round(wrapW + b * 2));
+    ih = Math.max(1, Math.round(wrapH + b + bb));
+    x = -b;
+    y = -b;
+  }
   const img = await rpc('import_image', {
     data: b64(file),
     name,
@@ -393,14 +406,14 @@ async function createHubCard(parentId, hub, panelH) {
     clipsContent: true,
   });
   await size(cover.nodeId, W, MEDIA_H);
-  // 首页入口：资源已预合成满幅横图（全身含脚 + 棚拍侧填），FILL 满铺；底边不 bleed 以免裁脚
+  // 首页入口：满幅横图 FILL；略微放大主体（1.08），不要过多
   await placeFittedImage({
     parentId: cover.nodeId,
     name: `Cover/Hub/${hub.id}`,
     file: hub.cover,
     wrapW: W,
     wrapH: MEDIA_H,
-    bleedBottom: 0,
+    scale: 1.08,
   });
 
   const info = await rpc('create_frame', {
@@ -463,13 +476,8 @@ async function createHubCard(parentId, hub, panelH) {
     parentId: info.nodeId,
     height: 30,
   });
-  await fill(cta.nodeId, C.white);
-  await rpc('set_strokes', {
-    nodeId: cta.nodeId,
-    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.55 }],
-    strokeWeight: 1,
-    strokeAlign: 'INSIDE',
-  });
+  await fill(cta.nodeId, C.green);
+  await rpc('set_strokes', { nodeId: cta.nodeId, strokes: [] });
   await rpc('set_corner_radius', { nodeId: cta.nodeId, radius: 15 });
   await rpc('set_auto_layout', {
     nodeId: cta.nodeId,
@@ -485,7 +493,7 @@ async function createHubCard(parentId, hub, panelH) {
     layoutSizingVertical: 'FIXED',
   });
   await size(cta.nodeId, 84, 30);
-  await text(cta.nodeId, hub.cta || '玩一下', { size: 12, style: 'Bold', color: C.green });
+  await text(cta.nodeId, hub.cta || '玩一下', { size: 12, style: 'Bold', color: C.white });
 
   return diy.nodeId;
 }
@@ -499,13 +507,14 @@ async function buildReplicaCard(hub, replica, parentId) {
     parentId,
     width: 370,
   });
-  await fill(feat.nodeId, { r: 0.96, g: 0.985, b: 0.95 });
-  await rpc('set_corner_radius', { nodeId: feat.nodeId, radius: 18 });
+  // Flat white + crisp green edge + one soft elevation (minimal tech)
+  await fill(feat.nodeId, C.white);
+  await rpc('set_corner_radius', { nodeId: feat.nodeId, radius: 20 });
   await rpc('set_strokes', {
     nodeId: feat.nodeId,
-    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.6 }],
-    strokeWeight: 1.5,
-    strokeAlign: 'OUTSIDE',
+    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.85 }],
+    strokeWeight: 1.25,
+    strokeAlign: 'INSIDE',
   });
   await shadow(feat.nodeId, 4, 16, 0.08);
   await rpc('set_auto_layout', {
@@ -513,7 +522,7 @@ async function buildReplicaCard(hub, replica, parentId) {
     layoutMode: 'HORIZONTAL',
     // Flush left cover to green card edge — no white inset around schematic
     paddingLeft: 0,
-    paddingRight: 14,
+    paddingRight: 16,
     paddingTop: 0,
     paddingBottom: 0,
     itemSpacing: 14,
@@ -536,8 +545,14 @@ async function buildReplicaCard(hub, replica, parentId) {
     height: coverH,
   });
   await fill(rCover.nodeId, C.white);
-  // 圆角由父卡片 clipsContent 裁切，CoverWrap 直角铺满避免露底色图边
-  await rpc('set_corner_radius', { nodeId: rCover.nodeId, radius: 0 });
+  // Left corners follow card; right edge square into text panel
+  await rpc('set_corner_radius', {
+    nodeId: rCover.nodeId,
+    topLeftRadius: 20,
+    bottomLeftRadius: 20,
+    topRightRadius: 0,
+    bottomRightRadius: 0,
+  });
   await rpc('set_auto_layout', { nodeId: rCover.nodeId, layoutMode: 'NONE' });
   await rpc('set_layout_props', {
     nodeId: rCover.nodeId,
@@ -545,6 +560,7 @@ async function buildReplicaCard(hub, replica, parentId) {
     layoutSizingVertical: 'FIXED',
     clipsContent: true,
   });
+  await rpc('set_effects', { nodeId: rCover.nodeId, effects: [] });
   await size(rCover.nodeId, coverW, coverH);
   // 复刻左侧：素材已 contain 全身进 2:3，槽内 FILL 铺满（无 inset、无露图边）
   await placeFittedImage({
@@ -558,6 +574,7 @@ async function buildReplicaCard(hub, replica, parentId) {
   const rBadge = await rpc('create_frame', { name: 'Badge/复刻', parentId: rCover.nodeId });
   await fill(rBadge.nodeId, C.green);
   await rpc('set_corner_radius', { nodeId: rBadge.nodeId, radius: 8 });
+  await rpc('set_effects', { nodeId: rBadge.nodeId, effects: [] });
   await rpc('set_auto_layout', {
     nodeId: rBadge.nodeId,
     layoutMode: 'HORIZONTAL',
@@ -612,21 +629,18 @@ async function buildReplicaCard(hub, replica, parentId) {
   const rCta = await rpc('create_frame', {
     name: `CTA/Replica/${hub.id}/${slug}`,
     parentId: rInfo.nodeId,
-    height: 32,
+    height: 34,
   });
-  await fill(rCta.nodeId, C.white);
-  await rpc('set_strokes', {
-    nodeId: rCta.nodeId,
-    strokes: [{ type: 'SOLID', color: C.green, opacity: 0.5 }],
-    strokeWeight: 1,
-    strokeAlign: 'INSIDE',
-  });
-  await rpc('set_corner_radius', { nodeId: rCta.nodeId, radius: 16 });
+  // Solid green CTA + white label
+  await fill(rCta.nodeId, C.green);
+  await rpc('set_strokes', { nodeId: rCta.nodeId, strokes: [] });
+  await rpc('set_corner_radius', { nodeId: rCta.nodeId, radius: 17 });
+  await rpc('set_effects', { nodeId: rCta.nodeId, effects: [] });
   await rpc('set_auto_layout', {
     nodeId: rCta.nodeId,
     layoutMode: 'HORIZONTAL',
-    paddingLeft: 14,
-    paddingRight: 14,
+    paddingLeft: 16,
+    paddingRight: 16,
     primaryAxisAlignItems: 'CENTER',
     counterAxisAlignItems: 'CENTER',
   });
@@ -635,8 +649,8 @@ async function buildReplicaCard(hub, replica, parentId) {
     layoutSizingHorizontal: 'HUG',
     layoutSizingVertical: 'FIXED',
   });
-  await size(rCta.nodeId, 96, 32);
-  await text(rCta.nodeId, '立即复刻', { size: 13, style: 'Medium', color: C.green });
+  await size(rCta.nodeId, 100, 34);
+  await text(rCta.nodeId, '立即复刻', { size: 13, style: 'Semi Bold', color: C.white });
   return feat.nodeId;
 }
 
@@ -1065,12 +1079,7 @@ async function main() {
     layoutSizingHorizontal: 'FILL',
     layoutSizingVertical: 'HUG',
   });
-  await text(hHead.nodeId, 'XOLOME', {
-    size: 11,
-    style: 'Bold',
-    color: C.green,
-  });
-  await text(hHead.nodeId, '开始创作', { size: 26, style: 'Bold' });
+  await text(hHead.nodeId, '快来创作你的全息搭子', { size: 24, style: 'Bold' });
   await text(hHead.nodeId, '选原图类型，进入复刻或变身', {
     size: 13,
     color: C.muted,

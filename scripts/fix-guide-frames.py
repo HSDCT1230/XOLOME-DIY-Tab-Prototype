@@ -539,12 +539,15 @@ def rebuild_guide(
     margin_x: int | None = None,
     margin_top: int | None = None,
     margin_bot: int | None = None,
+    window_fit: str = "contain",
 ) -> Image.Image:
     """Frame photo in a camera-like black viewfinder with lens look + AF overlay.
 
     fit_pad: extra shrink inside the photo window (0.12–0.18) so head/feet
     clear the rounded mask — required for tall toys / horned figures.
     lens_look: barrel + vignette on photo plate (disable when source already has dark edges).
+    window_fit: 'contain' (letterbox) or 'cover' (fill window, no light gaps).
+    focus_y: None = geometric center of the viewfinder window.
     """
     mx = 40 if margin_x is None else margin_x
     mt = 36 if margin_top is None else margin_top
@@ -552,27 +555,53 @@ def rebuild_guide(
         mb = 110 if feet_room else 52
     else:
         mb = margin_bot
-    max_w, max_h = tw - mx * 2, th - mt - mb
-    # Keep subject clear of rounded corners / AF brackets
-    pad = max(0.0, min(0.28, fit_pad))
-    max_w = int(max_w * (1.0 - pad))
-    max_h = int(max_h * (1.0 - pad))
-    iw, ih = photo.size
-    scale = min(max_w / iw, max_h / ih)
-    nw, nh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
-    resized = photo.resize((nw, nh), Image.Resampling.LANCZOS)
-    if lens_look:
-        resized = apply_barrel_distortion(resized, strength=0.08)
-        resized = apply_lens_vignette(resized, start=0.48, amount=0.32, floor=0.62)
-    x = (tw - nw) // 2
-    # Center in the available photo band (equal head/foot breathing room)
-    band_top = mt
-    band_h = th - mt - mb
-    y = band_top + max(0, (band_h - nh) // 2)
-    s = 4
-    # Photo window is the full band (not just the tight subject rect)
+
     win_x0, win_y0 = mx, mt
     win_x1, win_y1 = tw - mx, th - mb
+    ww, wh = win_x1 - win_x0, win_y1 - win_y0
+
+    pad = max(0.0, min(0.28, fit_pad))
+    fit_w = int(ww * (1.0 - pad))
+    fit_h = int(wh * (1.0 - pad))
+    iw, ih = photo.size
+
+    if window_fit == "cover":
+        # Fill the entire rounded viewport — no letterbox white band
+        scale = max(ww / iw, wh / ih)
+        nw, nh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
+        big = photo.resize((nw, nh), Image.Resampling.LANCZOS)
+        left = max(0, (nw - ww) // 2)
+        top = max(0, (nh - wh) // 2)
+        filled = big.crop((left, top, left + ww, top + wh))
+        if lens_look:
+            filled = apply_barrel_distortion(filled, strength=0.06)
+            filled = apply_lens_vignette(filled, start=0.5, amount=0.28, floor=0.65)
+        photo_layer = Image.new("RGB", (tw, th), (0, 0, 0))
+        photo_layer.paste(filled, (win_x0, win_y0))
+    else:
+        scale = min(fit_w / iw, fit_h / ih)
+        nw, nh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
+        resized = photo.resize((nw, nh), Image.Resampling.LANCZOS)
+        if lens_look:
+            resized = apply_barrel_distortion(resized, strength=0.08)
+            resized = apply_lens_vignette(resized, start=0.48, amount=0.32, floor=0.62)
+        edge = np.asarray(resized)
+        sample = np.concatenate(
+            [
+                edge[0, :].reshape(-1, 3),
+                edge[-1, :].reshape(-1, 3),
+                edge[:, 0].reshape(-1, 3),
+                edge[:, -1].reshape(-1, 3),
+            ],
+            axis=0,
+        )
+        plate = tuple(int(v) for v in np.median(sample, axis=0))
+        x = win_x0 + max(0, (ww - nw) // 2)
+        y = win_y0 + max(0, (wh - nh) // 2)
+        photo_layer = Image.new("RGB", (tw, th), plate)
+        photo_layer.paste(resized, (x, y))
+
+    s = 4
     mask_hi = Image.new("L", (tw * s, th * s), 0)
     ImageDraw.Draw(mask_hi).rounded_rectangle(
         [win_x0 * s, win_y0 * s, win_x1 * s, win_y1 * s],
@@ -580,9 +609,6 @@ def rebuild_guide(
         fill=255,
     )
     mask = mask_hi.resize((tw, th), Image.Resampling.LANCZOS)
-    # Studio floor behind subject inside the viewfinder
-    photo_layer = Image.new("RGB", (tw, th), (248, 248, 248))
-    photo_layer.paste(resized, (x, y))
     black = Image.new("RGB", (tw, th), (0, 0, 0))
     framed = Image.composite(photo_layer, black, mask)
     return draw_viewfinder_overlay(
@@ -590,6 +616,8 @@ def rebuild_guide(
         (win_x0, win_y0, win_x1, win_y1),
         focus_y=focus_y,
     )
+
+
 def is_viewfinder_framed(im: Image.Image) -> bool:
     """True if image already has a dark rounded viewfinder bezel."""
     g = np.asarray(im.convert("L"))

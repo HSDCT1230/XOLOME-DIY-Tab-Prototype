@@ -2,7 +2,7 @@
 
 独立 Git 仓库：XOLOME 小程序 DIY Tab 的 Figma 产品原型工程包（标签体系、流程屏、AIGC 规格、封面素材、Figwright 构建脚本）。
 
-**Version:** 2.2.0 · baseline tag `diy-tab-v2.0`
+**Version:** 3.0 · tag `diy-tab-v3.0` · prompts `2026-08-12e`
 
 > 已与 `XOLOme-miniapp` 解耦；本目录为唯一权威源。
 
@@ -41,7 +41,7 @@ node scripts\verify-diy-v2-flow.mjs
 node scripts\wire-and-verify-flow.mjs
 ```
 
-## IA v2.2
+## IA v3.0
 
 1. 一级：真人 / 宠物 / 玩具全息动态
 2. 二级：复刻 + 变身风格瀑布流（玩具：机甲 + 潮玩双复刻）
@@ -77,3 +77,4 @@ XOLOME DIY Tab Prototype/
 | [FEATURES.md](./FEATURES.md) | 流程屏能力 |
 | [SCRIPTS.md](./SCRIPTS.md) | 脚本入口 |
 | [AIGC-PROMPT-SPEC.md](./AIGC-PROMPT-SPEC.md) | 图生图 / 图生视频规格 |
+| [DEV-HANDOFF.md](./DEV-HANDOFF.md) | **程序员交付**：本期范围 / 路径 / ID / 校验清单 |

@@ -102,15 +102,16 @@ def main() -> None:
     entry_src = find_asset("___1-d7abecc6")
     # Prefer latest user-supplied full-body studio frame for 拍摄示意图
     user_guide = SRC / "guide_chaowan_user_src.png"
-    try:
-        guide_src = find_asset("___3-139322dd")
-        shutil.copy2(guide_src, user_guide)
-    except FileNotFoundError:
-        if not user_guide.exists():
-            guide_src = find_asset("___2-d9917b88")
+    guide_src = user_guide
+    for key in ("5aefa245", "549b0f28", "___3-139322dd", "___2-d9917b88"):
+        try:
+            guide_src = find_asset(key)
             shutil.copy2(guide_src, user_guide)
-        else:
-            guide_src = user_guide
+            break
+        except FileNotFoundError:
+            continue
+    if not user_guide.exists():
+        raise FileNotFoundError("guide_chaowan_user_src.png")
     print("entry", entry_src.name)
     print("guide", guide_src.name if hasattr(guide_src, "name") else user_guide.name)
 
@@ -160,13 +161,14 @@ def main() -> None:
     guide = G.rebuild_guide(
         photo,
         feet_room=False,
-        fit_pad=0.04,
-        focus_y=0.34,
+        fit_pad=0.0,
+        focus_y=None,
         lens_look=False,
         # 略收黑边，取景窗更大；仍留边距保证主体不顶出圆角
         margin_x=28,
         margin_top=28,
         margin_bot=36,
+        window_fit="cover",
     )
     save(guide, "guide-chaowan.png")
     print("done")

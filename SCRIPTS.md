@@ -10,6 +10,13 @@
 | `scripts/aigc-model-prompts.mjs` | 本目录 | 模型向中/英图生图+视频提示词源 |
 | `scripts/sync-aigc-prompts-to-json.mjs` | 本目录 | 把模型向英文提示词写入 `aigc-templates.json` |
 | `scripts/patch-dim-inactive-cards.mjs` | 本目录 | 本期未启用风格卡灰显 +「未启用」角标 |
+| `scripts/patch-replica-cards-depth.mjs` | 本目录 | 复刻卡简约科技感（白底绿边 + 单层轻影） |
+| `scripts/patch-green-ctas.mjs` | 本目录 | 「玩一下 / 立即复刻」实心绿底白字 |
+| `scripts/patch-unwire-inactive.mjs` | 本目录 | 断开未启用风格卡点击 |
+| `scripts/patch-hub-cover-zoom.mjs` | 本目录 | 首页三大类封面轻微放大 |
+| `scripts/patch-hub-person-center.mjs` | 本目录 | 首页真人封面水平居中 |
+| `scripts/audit-ui-handoff.mjs` | 本目录 | taxonomy / JSON / Figma 屏校验（需 Figwright） |
+| `DEV-HANDOFF.md` | 本目录 | 程序员交付说明 |
 
 前置：Figwright Connected → `127.0.0.1:3055`（见 `CONNECT_PLUGIN.txt`）。
 
